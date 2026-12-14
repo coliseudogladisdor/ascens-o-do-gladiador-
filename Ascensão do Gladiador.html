@@ -1,0 +1,2715 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Ascensão do Gladiador</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        epic: ['Cinzel', 'serif'],
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * {
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+        body {
+            background-color: #0d0b0a;
+            color: #f3efe9;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+        .roman-card {
+            background: linear-gradient(155deg, #1b1714 0%, #120f0d 100%);
+            border: 1px solid rgba(226, 168, 62, 0.28);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.65);
+        }
+        .btn-gold {
+            background: linear-gradient(180deg, #e2a83e 0%, #a6741e 100%);
+            border: 1px solid #f7cf79;
+            color: #120f0d;
+            text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
+            transition: transform 0.1s ease, filter 0.15s ease;
+        }
+        .btn-gold:active:not(:disabled) {
+            transform: scale(0.96);
+            filter: brightness(0.92);
+        }
+        .btn-crimson {
+            background: linear-gradient(180deg, #b8292f 0%, #7a171b 100%);
+            border: 1px solid #f26b70;
+            color: #ffffff;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+            transition: transform 0.1s ease, filter 0.15s ease;
+        }
+        .btn-crimson:active:not(:disabled) {
+            transform: scale(0.96);
+            filter: brightness(0.92);
+        }
+        .btn-dark {
+            background: linear-gradient(180deg, #27221e 0%, #181412 100%);
+            border: 1px solid rgba(226, 168, 62, 0.25);
+            color: #f3efe9;
+            transition: transform 0.1s ease, border-color 0.2s ease;
+        }
+        .btn-dark:active:not(:disabled) {
+            transform: scale(0.96);
+            border-color: #e2a83e;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-7px) rotate(-2deg); }
+            50% { transform: translateX(7px) rotate(2deg); }
+            75% { transform: translateX(-4px); }
+        }
+        .anim-shake { animation: shake 0.32s ease-in-out; }
+
+        @keyframes screenShake {
+            0%, 100% { transform: translate(0, 0); }
+            15% { transform: translate(-6px, 4px); }
+            30% { transform: translate(6px, -4px); }
+            45% { transform: translate(-5px, -3px); }
+            60% { transform: translate(5px, 3px); }
+            75% { transform: translate(-3px, 2px); }
+        }
+        .anim-screen-shake { animation: screenShake 0.42s ease-in-out; }
+
+        @keyframes lungeRight {
+            0% { transform: translateX(0); }
+            50% { transform: translateX(24px) scale(1.08); }
+            100% { transform: translateX(0); }
+        }
+        .anim-lunge-r { animation: lungeRight 0.28s ease-out; }
+
+        @keyframes lungeLeft {
+            0% { transform: translateX(0); }
+            50% { transform: translateX(-24px) scale(1.08); }
+            100% { transform: translateX(0); }
+        }
+        .anim-lunge-l { animation: lungeLeft 0.28s ease-out; }
+
+        @keyframes floatText {
+            0% { opacity: 1; transform: translate(-50%, 0) scale(0.85); }
+            25% { opacity: 1; transform: translate(-50%, -14px) scale(1.12); }
+            100% { opacity: 0; transform: translate(-50%, -48px) scale(0.95); }
+        }
+        .float-dmg {
+            position: absolute;
+            left: 50%;
+            top: 8%;
+            pointer-events: none;
+            animation: floatText 1.1s forwards ease-out;
+            z-index: 40;
+            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95);
+            white-space: nowrap;
+        }
+
+        @keyframes pulseGold {
+            0%, 100% { box-shadow: 0 0 10px rgba(226, 168, 62, 0.6), 0 0 20px rgba(255, 215, 0, 0.4); transform: scale(1); }
+            50% { box-shadow: 0 0 22px rgba(255, 223, 89, 0.95), 0 0 35px rgba(226, 168, 62, 0.8); transform: scale(1.02); }
+        }
+        .ultimate-pulse {
+            animation: pulseGold 1.3s infinite ease-in-out;
+        }
+
+        @keyframes flashOverlay {
+            0% { opacity: 0.72; }
+            100% { opacity: 0; }
+        }
+        .element-flash-anim {
+            animation: flashOverlay 0.65s ease-out forwards;
+        }
+
+        ::-webkit-scrollbar { width: 4px; height: 4px; }
+        ::-webkit-scrollbar-track { background: #0d0b0a; }
+        ::-webkit-scrollbar-thumb { background: #3d332a; border-radius: 4px; }
+    </style>
+</head>
+<body class="flex justify-center min-h-screen bg-[#0d0b0a]">
+
+    <!-- Flash Elemental de Tela Inteira -->
+    <div id="element-flash" class="fixed inset-0 pointer-events-none z-50 opacity-0"></div>
+
+    <!-- Container Mobile-First -->
+    <div id="app-container" class="w-full max-w-md min-h-screen bg-[#0d0b0a] border-x border-[#e2a83e]/20 flex flex-col relative shadow-2xl">
+
+        <!-- TOPO FIXO: Status do Gladiador -->
+        <header class="sticky top-0 z-30 bg-[#120f0d]/95 backdrop-blur-md border-b border-[#e2a83e]/35 px-3 py-2.5">
+            <div class="flex items-center justify-between gap-2 mb-2">
+                <!-- Avatar + Nome Editável + Dia + Patente -->
+                <div class="flex items-center gap-2 min-w-0">
+                    <div id="top-rank-icon" class="w-10 h-10 rounded-full bg-[#1f1b18] border border-[#e2a83e]/60 flex items-center justify-center text-lg shrink-0 shadow-inner">
+                        ⛓️
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="openNameModal()" class="flex items-center gap-1 text-left group truncate">
+                                <span id="top-name" class="font-epic font-bold text-sm text-[#e2a83e] truncate">Gladiador</span>
+                                <span class="text-[10px] text-stone-400 group-hover:text-[#e2a83e]">✏️</span>
+                            </button>
+                            <span id="top-day" class="text-[10px] font-bold bg-[#1f1b18] text-stone-300 px-1.5 py-0.5 rounded border border-stone-700 shrink-0">Dia 1</span>
+                        </div>
+                        <p id="top-rank" class="text-[11px] font-semibold text-amber-200/80 truncate">Escravo de Arena</p>
+                    </div>
+                </div>
+
+                <!-- Som + Ouro + Fama -->
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button onclick="toggleSound()" id="btn-sound" class="bg-[#1a1613] border border-stone-700 rounded-lg px-2 py-1 text-xs active:scale-95" title="Ativar/Desativar Som">
+                        🔊
+                    </button>
+                    <div class="bg-[#1a1613] border border-[#e2a83e]/40 rounded-lg px-2 py-1 flex items-center gap-1">
+                        <span class="text-xs">🪙</span>
+                        <span id="top-gold" class="font-bold text-xs text-[#e2a83e]">20</span>
+                    </div>
+                    <div class="bg-[#1a1613] border border-[#b8292f]/50 rounded-lg px-2 py-1 flex items-center gap-1">
+                        <span class="text-xs">🏛️</span>
+                        <span id="top-fame" class="font-bold text-xs text-[#f26b70]">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Barras de Vida e Energia -->
+            <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                    <div class="flex justify-between text-[11px] font-semibold mb-0.5">
+                        <span class="text-[#f26b70]">❤️ Vida</span>
+                        <span id="top-hp-text" class="text-stone-300">60 / 60</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-black/80 rounded-full overflow-hidden border border-stone-800 p-0.5">
+                        <div id="top-hp-bar" class="h-full bg-gradient-to-r from-[#7a171b] to-[#d9383e] rounded-full transition-all duration-300" style="width: 100%"></div>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex justify-between text-[11px] font-semibold mb-0.5">
+                        <span class="text-emerald-400">⚡ Energia</span>
+                        <span id="top-stam-text" class="text-stone-300">50 / 50</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-black/80 rounded-full overflow-hidden border border-stone-800 p-0.5">
+                        <div id="top-stam-bar" class="h-full bg-gradient-to-r from-emerald-600 to-emerald-400 rounded-full transition-all duration-300" style="width: 100%"></div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- CONTEÚDO PRINCIPAL -->
+        <main class="flex-1 overflow-y-auto px-3 pt-3 pb-24 space-y-3">
+
+            <!-- ================= 1. ABA ARENA ================= -->
+            <section id="view-arena" class="space-y-3">
+                <!-- Progresso da Patente -->
+                <div class="roman-card rounded-xl p-3">
+                    <div class="flex justify-between items-center mb-1">
+                        <span class="font-epic text-xs font-bold text-[#e2a83e] uppercase tracking-wider">Ascensão do Gladiador</span>
+                        <span id="rank-fame-progress" class="text-[11px] font-semibold text-stone-400">0 / 100 Fama</span>
+                    </div>
+                    <div class="w-full h-2 bg-black/80 rounded-full overflow-hidden border border-stone-800 mb-1.5">
+                        <div id="rank-progress-bar" class="h-full bg-gradient-to-r from-[#a6741e] via-[#e2a83e] to-amber-300 transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                    <p id="rank-hint" class="text-[11px] text-stone-400 text-center">Vença lutas para ganhar Fama e desafiar os 10 Chefões!</p>
+                </div>
+
+                <!-- Lobby da Arena -->
+                <div id="arena-lobby" class="space-y-2.5">
+                    <div class="grid grid-cols-4 gap-1 bg-[#14110f] p-1 rounded-xl border border-stone-800">
+                        <button onclick="switchArenaMode('normal')" id="amode-normal" class="py-1.5 rounded-lg text-[11px] font-bold transition bg-[#e2a83e] text-stone-950">
+                            ⚔️ Lutas
+                        </button>
+                        <button onclick="switchArenaMode('bosses')" id="amode-bosses" class="py-1.5 rounded-lg text-[11px] font-bold transition text-stone-400">
+                            👹 Chefões
+                        </button>
+                        <button onclick="switchArenaMode('tournament')" id="amode-tournament" class="py-1.5 rounded-lg text-[11px] font-bold transition text-stone-400">
+                            🏆 Torneio
+                        </button>
+                        <button onclick="switchArenaMode('quests')" id="amode-quests" class="py-1.5 rounded-lg text-[11px] font-bold transition text-stone-400 relative">
+                            📜 Missões
+                            <span id="quest-dot" class="hidden absolute top-1 right-1 w-2 h-2 rounded-full bg-emerald-400"></span>
+                        </button>
+                    </div>
+
+                    <div id="arena-mode-content" class="space-y-2.5"></div>
+                </div>
+
+                <!-- Combate Ativo -->
+                <div id="arena-combat" class="hidden space-y-2.5">
+                    <div id="combat-tournament-banner" class="hidden bg-gradient-to-r from-amber-900/80 via-yellow-800/60 to-amber-900/80 border border-[#e2a83e] rounded-xl px-3 py-1.5 text-center">
+                        <span id="combat-tournament-label" class="font-epic text-xs font-black text-amber-200 tracking-wider">🏆 TORNEIO ELIMINATÓRIO • LUTA 1 / 3</span>
+                    </div>
+
+                    <!-- Clamor da Plateia -->
+                    <div class="bg-[#171412] border border-[#e2a83e]/35 rounded-xl px-3 py-2 flex items-center justify-between">
+                        <div class="flex items-center gap-1.5">
+                            <span class="text-sm">🔥</span>
+                            <span class="text-xs font-bold text-[#e2a83e]">Plateia:</span>
+                            <span id="combat-mult-badge" class="text-[10px] font-bold bg-[#e2a83e]/15 text-[#e2a83e] px-1.5 py-0.5 rounded">1.12x Prêmio</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <div class="w-20 h-2 bg-black rounded-full overflow-hidden border border-stone-700">
+                                <div id="combat-hype-bar" class="h-full bg-gradient-to-r from-orange-500 to-yellow-300 transition-all duration-300" style="width: 20%"></div>
+                            </div>
+                            <span id="combat-hype-text" class="text-[11px] font-bold text-amber-300">20%</span>
+                        </div>
+                    </div>
+
+                    <!-- Palco da Luta -->
+                    <div class="roman-card rounded-2xl p-3 relative overflow-hidden bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-amber-950/25 via-[#14110f] to-[#0d0b0a]">
+                        <div class="flex justify-between items-start mb-3">
+                            <div>
+                                <span id="combat-enemy-tag" class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-[#b8292f]/30 text-[#f26b70] border border-[#b8292f]/50">Gladiador</span>
+                                <h3 id="combat-enemy-name" class="font-epic font-bold text-base text-white mt-0.5">Oponente</h3>
+                            </div>
+                            <div class="text-right">
+                                <span id="combat-enemy-hp-text" class="text-xs font-bold text-[#f26b70]">50 / 50 HP</span>
+                                <div class="w-28 h-2.5 bg-black rounded-full overflow-hidden border border-stone-800 mt-1">
+                                    <div id="combat-enemy-hp-bar" class="h-full bg-[#b8292f] transition-all duration-300" style="width: 100%"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex justify-around items-center py-3 min-h-[115px] relative">
+                            <div id="player-fighter-box" class="flex flex-col items-center relative">
+                                <div id="combat-player-icon" class="w-16 h-16 rounded-2xl bg-[#1f1b18] border-2 border-[#e2a83e]/70 flex items-center justify-center text-3xl shadow-lg">
+                                    🪵
+                                </div>
+                                <span class="text-[11px] font-bold text-[#e2a83e] mt-1.5 bg-black/70 px-2 py-0.5 rounded">Você</span>
+                                <span id="combat-player-logia-tag" class="text-[9px] font-bold text-stone-400 mt-0.5 h-3.5"></span>
+                            </div>
+
+                            <div class="font-epic font-black text-xl text-[#e2a83e]/40 italic">VS</div>
+
+                            <div id="enemy-fighter-box" class="flex flex-col items-center relative">
+                                <div id="combat-enemy-icon" class="w-16 h-16 rounded-2xl bg-[#1f1b18] border-2 border-[#b8292f]/70 flex items-center justify-center text-3xl shadow-lg">
+                                    🗡️
+                                </div>
+                                <span id="combat-enemy-short" class="text-[11px] font-bold text-[#f26b70] mt-1.5 bg-black/70 px-2 py-0.5 rounded">Inimigo</span>
+                                <span id="combat-enemy-status" class="text-[10px] font-semibold text-amber-300 mt-0.5 h-3.5">Pronto</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Log Visual de Combate -->
+                    <div id="combat-log" class="bg-[#090807] border border-stone-800 rounded-xl p-2.5 h-24 overflow-y-auto text-xs space-y-1 leading-relaxed">
+                        <p class="text-[#e2a83e]">⚔️ Prepare-se para lutar!</p>
+                    </div>
+
+                    <!-- BOTÃO ULTIMATE DESPERTAR SUPREMO -->
+                    <button id="btn-combat-ultimate" onclick="doCombatAction('ultimate')" class="hidden w-full py-3 px-4 rounded-xl bg-gradient-to-r from-amber-500 via-yellow-300 to-amber-500 border-2 border-white text-stone-950 font-epic font-black text-xs flex items-center justify-between ultimate-pulse">
+                        <div class="flex items-center gap-2 text-left">
+                            <span id="ult-icon" class="text-2xl">🌟</span>
+                            <div>
+                                <div id="ult-title" class="text-sm font-black uppercase">DESPERTAR SUPREMO</div>
+                                <div id="ult-desc" class="text-[10px] font-sans font-bold text-stone-900">Consome 100% Plateia • Dano Cataclísmico!</div>
+                            </div>
+                        </div>
+                        <span class="bg-stone-950 text-[#e2a83e] px-2 py-1 rounded-lg text-[10px] font-extrabold">100% 🔥</span>
+                    </button>
+
+                    <!-- Botões de Ação Mobile -->
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="doCombatAction('attack')" class="btn-dark rounded-xl p-2.5 flex flex-col items-center justify-center text-center shadow">
+                            <span class="font-bold text-sm text-[#e2a83e]">⚔️ Atacar</span>
+                            <span class="text-[10px] text-stone-400 mt-0.5">Golpe rápido • -8 ⚡</span>
+                        </button>
+
+                        <button onclick="doCombatAction('heavy')" class="btn-crimson rounded-xl p-2.5 flex flex-col items-center justify-center text-center shadow">
+                            <span class="font-bold text-sm">💥 Golpe Pesado</span>
+                            <span class="text-[10px] text-red-200 mt-0.5">170% Dano • -18 ⚡</span>
+                        </button>
+
+                        <button onclick="doCombatAction('guard')" class="btn-dark rounded-xl p-2.5 flex flex-col items-center justify-center text-center shadow">
+                            <span class="font-bold text-sm text-sky-300">🛡️ Guarda & Fôlego</span>
+                            <span class="text-[10px] text-stone-400 mt-0.5">-70% Dano • +20 ⚡</span>
+                        </button>
+
+                        <button onclick="doCombatAction('crowd')" class="btn-gold rounded-xl p-2.5 flex flex-col items-center justify-center text-center shadow">
+                            <span class="font-bold text-sm">🙌 Clamar Plateia</span>
+                            <span class="text-[10px] text-stone-950 font-semibold mt-0.5">+Plateia/Ult • -10 ⚡</span>
+                        </button>
+                    </div>
+
+                    <!-- Botão Especial Poder Logia -->
+                    <button id="btn-combat-logia" onclick="doCombatAction('logia')" class="w-full py-2.5 px-3.5 rounded-xl border text-xs font-bold flex items-center justify-between shadow-lg transition active:scale-98">
+                        <div class="flex items-center gap-2.5 text-left">
+                            <span id="combat-logia-icon" class="text-xl">🔒</span>
+                            <div>
+                                <div id="combat-logia-name" class="font-epic font-bold text-sm">Poder Logia Bloqueado</div>
+                                <div id="combat-logia-desc" class="text-[10px] opacity-85">Equipe uma Espada Logia na Forja</div>
+                            </div>
+                        </div>
+                        <span id="combat-logia-cost" class="text-[11px] px-2 py-1 rounded bg-black/40 font-extrabold">-22 ⚡</span>
+                    </button>
+
+                    <!-- Poção Rápida -->
+                    <button onclick="usePotionInBattle()" class="w-full py-2.5 rounded-xl bg-emerald-950/80 border border-emerald-600/50 text-emerald-300 text-xs font-bold flex items-center justify-center gap-2 active:scale-98">
+                        <span>🧪</span> Beber Poção de Cura (<span id="combat-potions">1</span> restantes)
+                    </button>
+                </div>
+            </section>
+
+            <!-- ================= 2. ABA TREINO ================= -->
+            <section id="view-train" class="hidden space-y-3">
+                <div class="roman-card rounded-xl p-3 text-center">
+                    <h2 class="font-epic text-base font-bold text-[#e2a83e]">Pátio de Treinamento</h2>
+                    <p class="text-[11px] text-stone-400 mt-0.5">Evolua seus 4 atributos e o controle dos elementos Logia (+1 Dia).</p>
+                </div>
+
+                <div class="grid grid-cols-4 gap-1.5 text-center">
+                    <div class="roman-card rounded-xl p-2">
+                        <div class="text-base">💪</div>
+                        <div class="text-[10px] text-stone-400">Força</div>
+                        <div id="stat-str" class="font-epic font-bold text-sm text-[#e2a83e]">5</div>
+                    </div>
+                    <div class="roman-card rounded-xl p-2">
+                        <div class="text-base">⚡</div>
+                        <div class="text-[10px] text-stone-400">Agilidade</div>
+                        <div id="stat-agi" class="font-epic font-bold text-sm text-emerald-400">5</div>
+                    </div>
+                    <div class="roman-card rounded-xl p-2">
+                        <div class="text-base">🫀</div>
+                        <div class="text-[10px] text-stone-400">Vigor</div>
+                        <div id="stat-vit" class="font-epic font-bold text-sm text-[#f26b70]">5</div>
+                    </div>
+                    <div class="roman-card rounded-xl p-2">
+                        <div class="text-base">🌀</div>
+                        <div class="text-[10px] text-stone-400">Logia</div>
+                        <div id="stat-logia" class="font-epic font-bold text-sm text-purple-400">1</div>
+                    </div>
+                </div>
+
+                <div id="training-list" class="space-y-2"></div>
+            </section>
+
+            <!-- ================= 3. ABA FORJA ================= -->
+            <section id="view-forge" class="hidden space-y-3">
+                <div class="roman-card rounded-xl p-3 text-center">
+                    <h2 class="font-epic text-base font-bold text-[#e2a83e]">Forja Imperial de Vulcano</h2>
+                    <p class="text-[11px] text-stone-400 mt-0.5">Armas, armaduras, espadas Logia e Despertar Supremo.</p>
+                </div>
+
+                <!-- Resumo Equipado -->
+                <div class="grid grid-cols-2 gap-2">
+                    <div class="bg-[#171412] border border-[#e2a83e]/35 rounded-xl p-2.5 flex items-center gap-2">
+                        <span id="forge-eq-w-icon" class="text-2xl">🪵</span>
+                        <div class="min-w-0">
+                            <div class="text-[9px] uppercase text-stone-400 font-bold">Arma em Uso</div>
+                            <div id="forge-eq-w-name" class="text-xs font-bold text-[#e2a83e] truncate">Pedaço de Madeira</div>
+                            <div id="forge-eq-w-stat" class="text-[10px] text-emerald-400 font-semibold">+2 Dano</div>
+                        </div>
+                    </div>
+                    <div class="bg-[#171412] border border-[#e2a83e]/35 rounded-xl p-2.5 flex items-center gap-2">
+                        <span id="forge-eq-a-icon" class="text-2xl">👕</span>
+                        <div class="min-w-0">
+                            <div class="text-[9px] uppercase text-stone-400 font-bold">Armadura</div>
+                            <div id="forge-eq-a-name" class="text-xs font-bold text-[#e2a83e] truncate">Trapos de Escravo</div>
+                            <div id="forge-eq-a-stat" class="text-[10px] text-sky-400 font-semibold">+0 Defesa</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Boticário Rápido -->
+                <div class="roman-card rounded-xl p-2.5 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5">
+                        <span class="text-2xl">🧪</span>
+                        <div>
+                            <div class="text-xs font-bold text-white">Poção de Ervas <span id="forge-potion-qty" class="text-[10px] bg-emerald-950 text-emerald-300 px-1.5 py-0.5 rounded ml-1">Possui: 1</span></div>
+                            <div class="text-[10px] text-stone-400">Cura 50% da Vida máxima a qualquer momento</div>
+                        </div>
+                    </div>
+                    <button onclick="buyPotion()" class="btn-gold px-3 py-2 rounded-xl font-bold text-xs shrink-0">15 🪙</button>
+                </div>
+
+                <!-- 4 Abas da Forja: Armas | Armaduras | Logias | Despertar -->
+                <div class="grid grid-cols-4 gap-1 bg-[#14110f] p-1 rounded-xl border border-stone-800">
+                    <button onclick="switchForgeCategory('weapons')" id="fcat-weapons" class="py-2 rounded-lg text-[11px] font-bold transition bg-[#e2a83e] text-stone-950">
+                        ⚔️ Armas
+                    </button>
+                    <button onclick="switchForgeCategory('armors')" id="fcat-armors" class="py-2 rounded-lg text-[11px] font-bold transition text-stone-400">
+                        🛡️ Armaduras
+                    </button>
+                    <button onclick="switchForgeCategory('logia')" id="fcat-logia" class="py-2 rounded-lg text-[11px] font-bold transition text-stone-400">
+                        🌀 Logias
+                    </button>
+                    <button onclick="switchForgeCategory('awaken')" id="fcat-awaken" class="py-2 rounded-lg text-[11px] font-bold transition text-stone-400">
+                        🌟 Despertar
+                    </button>
+                </div>
+
+                <div id="forge-items-container" class="space-y-2.5"></div>
+            </section>
+
+            <!-- ================= 4. ABA LUDUS ================= -->
+            <section id="view-ludus" class="hidden space-y-3">
+                <div class="roman-card rounded-xl p-3 text-center">
+                    <h2 class="font-epic text-base font-bold text-[#e2a83e]">Ludus, Patrocínios & Glória</h2>
+                    <p class="text-[11px] text-stone-400 mt-0.5">Descanse, assine contratos com nobres e equipe Títulos.</p>
+                </div>
+
+                <!-- Dormir na Cela (3 cargas + Cooldown 3 min) -->
+                <div class="roman-card rounded-xl p-3.5 space-y-2.5">
+                    <div class="flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <div class="w-12 h-12 rounded-xl bg-[#1f1b18] border border-stone-700 flex items-center justify-center text-2xl shrink-0">🛏️</div>
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <h3 class="font-bold text-sm text-white">Dormir na Cela</h3>
+                                    <span id="sleep-charges-badge" class="text-[10px] font-extrabold px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-600/40">3/3</span>
+                                </div>
+                                <p class="text-[11px] text-stone-400 mt-0.5">Recupera 45% de Vida e 100% de Energia (+1 Dia).</p>
+                            </div>
+                        </div>
+                        <button id="btn-sleep-cell" onclick="restInCell()" class="btn-dark px-3.5 py-2.5 rounded-xl font-bold text-xs shrink-0 min-w-[78px]">
+                            Grátis
+                        </button>
+                    </div>
+                    <div id="sleep-cooldown-box" class="hidden bg-black/60 border border-amber-500/30 rounded-lg px-3 py-2 flex items-center justify-between text-xs">
+                        <span class="text-stone-300">⏳ Recarregando descanso da cela:</span>
+                        <span id="sleep-timer-text" class="font-mono font-bold text-[#e2a83e]">03:00</span>
+                    </div>
+                </div>
+
+                <!-- Banquete & Médico -->
+                <div class="roman-card rounded-xl p-3.5 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-xl bg-amber-950/60 border border-[#e2a83e]/40 flex items-center justify-center text-2xl shrink-0">🍖</div>
+                        <div>
+                            <h3 class="font-bold text-sm text-[#e2a83e]">Banquete & Médico</h3>
+                            <p class="text-[11px] text-stone-400 mt-0.5">Cura 100% da Vida e 100% da Energia sem limite (+1 Dia).</p>
+                        </div>
+                    </div>
+                    <button onclick="restBanquet()" class="btn-gold px-3.5 py-2.5 rounded-xl font-bold text-xs shrink-0 min-w-[78px]">
+                        20 🪙
+                    </button>
+                </div>
+
+                <!-- Patrocínios Romanos -->
+                <div class="roman-card rounded-xl p-3.5 space-y-2.5">
+                    <div class="flex justify-between items-center border-b border-stone-800 pb-1.5">
+                        <h3 class="font-epic text-xs font-bold text-[#e2a83e] uppercase tracking-wider">🤝 Patrocínios Romanos</h3>
+                        <span id="active-sponsor-bonus" class="text-[10px] font-bold text-emerald-400">+12 🪙/vitória</span>
+                    </div>
+                    <div id="sponsors-list" class="space-y-2"></div>
+                </div>
+
+                <!-- Títulos Desbloqueáveis -->
+                <div class="roman-card rounded-xl p-3.5 space-y-2.5">
+                    <div class="flex justify-between items-center border-b border-stone-800 pb-1.5">
+                        <h3 class="font-epic text-xs font-bold text-[#e2a83e] uppercase tracking-wider">🎖️ Títulos de Glória</h3>
+                        <span id="active-title-name" class="text-[10px] font-bold text-amber-300">Nenhum</span>
+                    </div>
+                    <div id="titles-list" class="space-y-2"></div>
+                </div>
+
+                <!-- Estatísticas da Carreira -->
+                <div class="roman-card rounded-xl p-3.5 space-y-2.5">
+                    <h3 class="font-epic text-xs font-bold text-[#e2a83e] uppercase tracking-wider border-b border-stone-800 pb-1.5">Registro de Glória</h3>
+                    <div class="grid grid-cols-2 gap-2 text-xs">
+                        <div class="bg-black/60 p-2.5 rounded-lg flex justify-between">
+                            <span class="text-stone-400">Vitórias:</span>
+                            <span id="stat-wins" class="font-bold text-emerald-400">0</span>
+                        </div>
+                        <div class="bg-black/60 p-2.5 rounded-lg flex justify-between">
+                            <span class="text-stone-400">Derrotas:</span>
+                            <span id="stat-losses" class="font-bold text-[#f26b70]">0</span>
+                        </div>
+                        <div class="bg-black/60 p-2.5 rounded-lg flex justify-between">
+                            <span class="text-stone-400">Chefões Mortos:</span>
+                            <span id="stat-bosses" class="font-bold text-[#e2a83e]">0 / 10</span>
+                        </div>
+                        <div class="bg-black/60 p-2.5 rounded-lg flex justify-between">
+                            <span class="text-stone-400">Troféus Torneio:</span>
+                            <span id="stat-trophies" class="font-bold text-amber-300">0 🏆</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Reiniciar Carreira -->
+                <button onclick="openResetModal()" class="w-full py-2.5 rounded-xl border border-[#b8292f]/50 bg-[#b8292f]/15 text-[#f26b70] text-xs font-bold active:scale-98 transition">
+                    🔄 Reiniciar Carreira do Zero
+                </button>
+            </section>
+
+        </main>
+
+        <!-- NAVEGAÇÃO INFERIOR (4 Abas Mobile) -->
+        <nav id="bottom-nav" class="fixed bottom-0 w-full max-w-md bg-[#120f0d]/95 backdrop-blur-md border-t border-[#e2a83e]/35 grid grid-cols-4 py-1.5 px-1.5 z-30">
+            <button onclick="switchMainTab('arena')" id="nav-arena" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-[#e2a83e] bg-[#e2a83e]/15">
+                <span class="text-lg leading-none">⚔️</span>
+                <span class="text-[11px] font-bold mt-1">Arena</span>
+            </button>
+            <button onclick="switchMainTab('train')" id="nav-train" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-stone-400">
+                <span class="text-lg leading-none">💪</span>
+                <span class="text-[11px] font-semibold mt-1">Treino</span>
+            </button>
+            <button onclick="switchMainTab('forge')" id="nav-forge" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-stone-400">
+                <span class="text-lg leading-none">⚒️</span>
+                <span class="text-[11px] font-semibold mt-1">Forja</span>
+            </button>
+            <button onclick="switchMainTab('ludus')" id="nav-ludus" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-stone-400">
+                <span class="text-lg leading-none">🏛️</span>
+                <span class="text-[11px] font-semibold mt-1">Ludus</span>
+            </button>
+        </nav>
+
+        <!-- TELA INICIAL: CRIAÇÃO DE NOME -->
+        <div id="start-screen" class="hidden fixed inset-0 bg-[#0d0b0a]/98 backdrop-blur-md z-50 flex items-center justify-center p-4 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-amber-950/35 via-[#0d0b0a] to-black">
+            <div class="roman-card rounded-2xl p-6 w-full max-w-sm text-center space-y-5 border-[#e2a83e]/70 shadow-2xl">
+                <div class="space-y-2">
+                    <div class="w-16 h-16 mx-auto rounded-full bg-[#1f1b18] border-2 border-[#e2a83e] flex items-center justify-center text-3xl shadow-lg">
+                        🏛️
+                    </div>
+                    <span class="inline-block text-[10px] font-bold uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-[#b8292f]/30 text-[#f26b70] border border-[#b8292f]/50">
+                        Carreira de Gladiador
+                    </span>
+                    <h1 class="font-epic text-2xl font-black text-[#e2a83e] leading-tight">
+                        Ascensão do Gladiador
+                    </h1>
+                    <p class="text-xs text-stone-300 leading-relaxed">
+                        Comece sem nada nas masmorras, domine os poderes <span class="text-amber-300 font-bold">Logia</span>, vença os 10 Chefões e torne-se a lenda suprema do Coliseu!
+                    </p>
+                </div>
+
+                <div class="space-y-2 text-left">
+                    <label for="input-start-name" class="block font-epic text-xs font-bold text-[#e2a83e] uppercase tracking-wider text-center">
+                        Digite o Nome do seu Gladiador
+                    </label>
+                    <input id="input-start-name" type="text" maxlength="16" placeholder="Ex: Maximus, Spartacus..." onkeydown="if(event.key==='Enter') confirmStartCareer()" class="w-full bg-black/90 border-2 border-[#e2a83e]/60 rounded-xl px-4 py-3 text-base text-white text-center font-bold placeholder:text-stone-600 focus:outline-none focus:border-[#e2a83e]">
+                </div>
+
+                <button onclick="confirmStartCareer()" class="w-full btn-gold py-3.5 rounded-xl font-epic font-black text-sm uppercase tracking-wider shadow-lg">
+                    ⚔️ Iniciar Carreira
+                </button>
+            </div>
+        </div>
+
+        <!-- MODAL: EDITAR NOME -->
+        <div id="name-modal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+            <div class="roman-card rounded-2xl p-5 w-full max-w-sm text-center space-y-4 border-[#e2a83e]/60">
+                <div class="text-3xl">🏛️</div>
+                <h2 class="font-epic text-lg font-bold text-[#e2a83e]">Editar Nome</h2>
+                <p class="text-xs text-stone-400">Escolha o nome que será gritado pela multidão do Coliseu.</p>
+                <input id="input-gladiator-name" type="text" maxlength="16" placeholder="Nome do gladiador" class="w-full bg-black border border-[#e2a83e]/50 rounded-xl px-3 py-2.5 text-sm text-white text-center font-bold focus:outline-none focus:border-[#e2a83e]">
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="closeNameModal()" class="btn-dark py-2.5 rounded-xl font-bold text-xs">Cancelar</button>
+                    <button onclick="saveGladiatorName()" class="btn-gold py-2.5 rounded-xl font-bold text-xs">Salvar</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL: EVENTOS ALEATÓRIOS NO LUDUS -->
+        <div id="event-modal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+            <div class="roman-card rounded-2xl p-5 w-full max-w-sm text-center space-y-4 border-[#e2a83e]/70 shadow-2xl">
+                <div id="ev-icon" class="text-5xl">🎲</div>
+                <div>
+                    <span class="text-[10px] font-bold uppercase tracking-widest text-amber-300">Evento no Ludus</span>
+                    <h2 id="ev-title" class="font-epic text-lg font-black text-[#e2a83e] mt-0.5">Evento</h2>
+                </div>
+                <p id="ev-desc" class="text-xs text-stone-300 leading-relaxed"></p>
+                <div id="ev-choices" class="space-y-2"></div>
+            </div>
+        </div>
+
+        <!-- MODAL: RESULTADO DE COMBATE -->
+        <div id="battle-modal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+            <div class="roman-card rounded-2xl p-5 w-full max-w-sm text-center space-y-4 border-[#e2a83e]/60">
+                <div id="bmodal-icon" class="text-5xl">🏆</div>
+                <h2 id="bmodal-title" class="font-epic text-xl font-black text-[#e2a83e]">Vitória!</h2>
+                <p id="bmodal-desc" class="text-xs text-stone-300 leading-relaxed"></p>
+                <div id="bmodal-rewards" class="bg-black/80 border border-stone-800 rounded-xl p-3 flex justify-around text-xs font-bold flex-wrap gap-2"></div>
+                <button onclick="closeBattleModal()" class="w-full btn-gold py-3 rounded-xl font-bold text-sm">Continuar</button>
+            </div>
+        </div>
+
+        <!-- MODAL: REINICIAR CARREIRA -->
+        <div id="reset-modal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+            <div class="roman-card rounded-2xl p-5 w-full max-w-sm text-center space-y-4 border-[#b8292f]/60">
+                <div class="text-4xl">⚠️</div>
+                <h2 class="font-epic text-lg font-bold text-[#f26b70]">Reiniciar Carreira?</h2>
+                <p class="text-xs text-stone-300">Todo o seu progresso, armas Logia, despertar, ouro e fama serão apagados.</p>
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="closeResetModal()" class="btn-dark py-2.5 rounded-xl font-bold text-xs">Cancelar</button>
+                    <button onclick="confirmReset()" class="btn-crimson py-2.5 rounded-xl font-bold text-xs">Reiniciar</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- TOAST FLUTUANTE -->
+        <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 bg-[#1a1613] border border-[#e2a83e] text-[#e2a83e] px-4 py-2 rounded-full text-xs font-bold shadow-2xl opacity-0 pointer-events-none transition-opacity duration-300 z-50 whitespace-nowrap">
+            Aviso
+        </div>
+
+    </div>
+
+    <script>
+        // ========================================================
+        // ÁUDIO SINTETIZADO (WEB AUDIO API) & EFEITOS VISUAIS
+        // ========================================================
+        let audioCtx = null;
+
+        function initAudio() {
+            try {
+                if (!audioCtx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContext) audioCtx = new AudioContext();
+                }
+                if (audioCtx && audioCtx.state === "suspended") {
+                    audioCtx.resume();
+                }
+            } catch (e) {}
+        }
+
+        function playSfx(type) {
+            if (!state.soundEnabled) return;
+            try {
+                initAudio();
+                if (!audioCtx) return;
+                const now = audioCtx.currentTime;
+
+                if (type === "sword") {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = "sawtooth";
+                    osc.frequency.setValueAtTime(680, now);
+                    osc.frequency.exponentialRampToValueAtTime(140, now + 0.16);
+                    gain.gain.setValueAtTime(0.18, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.16);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.16);
+                } else if (type === "heavy" || type === "crit") {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = "triangle";
+                    osc.frequency.setValueAtTime(190, now);
+                    osc.frequency.exponentialRampToValueAtTime(42, now + 0.28);
+                    gain.gain.setValueAtTime(0.32, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.28);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.28);
+                } else if (type === "guard") {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = "sine";
+                    osc.frequency.setValueAtTime(320, now);
+                    osc.frequency.setValueAtTime(460, now + 0.06);
+                    gain.gain.setValueAtTime(0.16, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.2);
+                } else if (type === "crowd") {
+                    [261.6, 329.6, 392.0, 523.2].forEach((freq, i) => {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = "triangle";
+                        osc.frequency.setValueAtTime(freq, now + i * 0.05);
+                        gain.gain.setValueAtTime(0.12, now + i * 0.05);
+                        gain.gain.exponentialRampToValueAtTime(0.01, now + i * 0.05 + 0.35);
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.start(now + i * 0.05);
+                        osc.stop(now + i * 0.05 + 0.35);
+                    });
+                } else if (type === "logia" || type === "ultimate") {
+                    const isUlt = type === "ultimate";
+                    const osc1 = audioCtx.createOscillator();
+                    const osc2 = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc1.type = "sawtooth";
+                    osc2.type = "sine";
+                    osc1.frequency.setValueAtTime(isUlt ? 220 : 300, now);
+                    osc1.frequency.exponentialRampToValueAtTime(isUlt ? 980 : 720, now + (isUlt ? 0.55 : 0.32));
+                    osc2.frequency.setValueAtTime(110, now);
+                    osc2.frequency.exponentialRampToValueAtTime(55, now + (isUlt ? 0.55 : 0.32));
+                    gain.gain.setValueAtTime(isUlt ? 0.28 : 0.2, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + (isUlt ? 0.55 : 0.32));
+                    osc1.connect(gain);
+                    osc2.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc1.start(now);
+                    osc2.start(now);
+                    osc1.stop(now + (isUlt ? 0.55 : 0.32));
+                    osc2.stop(now + (isUlt ? 0.55 : 0.32));
+                } else if (type === "victory") {
+                    [392, 493.88, 587.33, 783.99].forEach((freq, idx) => {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = "triangle";
+                        osc.frequency.setValueAtTime(freq, now + idx * 0.11);
+                        gain.gain.setValueAtTime(0.18, now + idx * 0.11);
+                        gain.gain.exponentialRampToValueAtTime(0.01, now + idx * 0.11 + 0.45);
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.start(now + idx * 0.11);
+                        osc.stop(now + idx * 0.11 + 0.45);
+                    });
+                }
+            } catch (e) {}
+        }
+
+        function triggerElementFlash(colorHex) {
+            const el = document.getElementById("element-flash");
+            el.style.backgroundColor = colorHex;
+            el.classList.remove("element-flash-anim");
+            void el.offsetWidth;
+            el.classList.add("element-flash-anim");
+        }
+
+        function triggerScreenShake() {
+            const app = document.getElementById("app-container");
+            app.classList.remove("anim-screen-shake");
+            void app.offsetWidth;
+            app.classList.add("anim-screen-shake");
+        }
+
+        // ========================================================
+        // DADOS DO JOGO
+        // ========================================================
+        const RANKS = [
+            { id: 0, name: "Escravo de Arena", icon: "⛓️", minFame: 0, reqFame: 100 },
+            { id: 1, name: "Lutador de Taverna", icon: "🗡️", minFame: 100, reqFame: 260 },
+            { id: 2, name: "Gladiador Provincial", icon: "🛡️", minFame: 260, reqFame: 520 },
+            { id: 3, name: "Veterano do Coliseu", icon: "🦅", minFame: 520, reqFame: 900 },
+            { id: 4, name: "General de Roma", icon: "🦁", minFame: 900, reqFame: 1450 },
+            { id: 5, name: "Lenda do Coliseu", icon: "👑", minFame: 1450, reqFame: 9999 }
+        ];
+
+        const LOGIA_ELEMENTS = {
+            suna: {
+                id: "suna", name: "Suna (Areia)", skill: "Tempestade do Deserto", ultName: "Juízo Seco: Ground Death",
+                icon: "🏜️", baseDodge: 12, flashColor: "rgba(217, 119, 6, 0.55)", colorText: "text-amber-300",
+                badgeStyle: "bg-amber-950/90 text-amber-300 border-amber-500/50",
+                btnStyle: "bg-gradient-to-r from-amber-800 via-yellow-700 to-amber-900 border-amber-400 text-amber-100",
+                desc: "185% Dano + Cega o inimigo (reduz precisão por 2 turnos)",
+                ultDesc: "380% Dano de Areia + Drena 50% da Vida"
+            },
+            kaze: {
+                id: "kaze", name: "Kaze (Vento)", skill: "Lâmina de Furacão", ultName: "Tufão Celestial Divino",
+                icon: "🌪️", baseDodge: 15, flashColor: "rgba(16, 185, 129, 0.5)", colorText: "text-teal-300",
+                badgeStyle: "bg-teal-950/90 text-teal-300 border-teal-500/50",
+                btnStyle: "bg-gradient-to-r from-teal-800 via-emerald-700 to-teal-900 border-teal-400 text-teal-100",
+                desc: "2 cortes supersônicos de vento com alta chance crítica",
+                ultDesc: "380% Dano de Furacão + +25 Energia"
+            },
+            mera: {
+                id: "mera", name: "Mera (Fogo)", skill: "Punho de Fogo: Hiken", ultName: "Imperador das Chamas: Entei",
+                icon: "🔥", baseDodge: 14, flashColor: "rgba(234, 88, 12, 0.6)", colorText: "text-orange-400",
+                badgeStyle: "bg-orange-950/90 text-orange-300 border-orange-500/50",
+                btnStyle: "bg-gradient-to-r from-orange-700 via-red-600 to-orange-800 border-orange-400 text-white",
+                desc: "195% Dano de Fogo + Queimadura contínua por 3 turnos",
+                ultDesc: "380% Dano de Fogo + Queimadura Suprema (4 turnos)"
+            },
+            hie: {
+                id: "hie", name: "Hie (Gelo)", skill: "Era Glacial: Ice Age", ultName: "Zero Absoluto: Pheasant Beak",
+                icon: "❄️", baseDodge: 14, flashColor: "rgba(6, 182, 212, 0.6)", colorText: "text-cyan-300",
+                badgeStyle: "bg-cyan-950/90 text-cyan-300 border-cyan-400/50",
+                btnStyle: "bg-gradient-to-r from-cyan-800 via-sky-600 to-blue-900 border-cyan-300 text-white",
+                desc: "180% Dano Glacial + Congela o inimigo por 1 turno",
+                ultDesc: "380% Dano Glacial + Congela o inimigo por 2 turnos"
+            },
+            goro: {
+                id: "goro", name: "Goro (Raio)", skill: "Julgamento Divino: El Thor", ultName: "Deus Trovão: Raigo",
+                icon: "⚡", baseDodge: 17, flashColor: "rgba(250, 204, 21, 0.65)", colorText: "text-yellow-300",
+                badgeStyle: "bg-yellow-950/90 text-yellow-300 border-yellow-400/50",
+                btnStyle: "bg-gradient-to-r from-yellow-500 via-amber-400 to-yellow-600 border-white text-stone-950",
+                desc: "230% Dano Crítico massivo + chance de paralisar",
+                ultDesc: "380% Dano de Raio + Congela/Paralisa por 2 turnos"
+            },
+            magu: {
+                id: "magu", name: "Magu (Magma)", skill: "Erupção Vulcânica", ultName: "Chuva de Meteoros: Ryusei Kazan",
+                icon: "🌋", baseDodge: 13, flashColor: "rgba(220, 38, 38, 0.65)", colorText: "text-red-400",
+                badgeStyle: "bg-red-950/90 text-red-300 border-red-500/50",
+                btnStyle: "bg-gradient-to-r from-red-800 via-orange-700 to-stone-900 border-red-400 text-amber-100",
+                desc: "245% Dano Devastador + Queimadura Intensa (3 turnos)",
+                ultDesc: "380% Dano de Magma + Queimadura Mortal (4 turnos)"
+            },
+            pika: {
+                id: "pika", name: "Pika (Luz)", skill: "Espada Sagrada da Luz", ultName: "Joias de Yasakani",
+                icon: "✨", baseDodge: 20, flashColor: "rgba(254, 240, 138, 0.75)", colorText: "text-yellow-200",
+                badgeStyle: "bg-amber-900/90 text-amber-200 border-amber-300/60",
+                btnStyle: "bg-gradient-to-r from-yellow-300 via-amber-200 to-yellow-400 border-white text-stone-950",
+                desc: "240% Dano Sagrado na velocidade da luz + Cegueira",
+                ultDesc: "380% Dano Sagrado + Cegueira Total (3 turnos)"
+            },
+            yami: {
+                id: "yami", name: "Yami (Trevas)", skill: "Buraco Negro: Kurouzu", ultName: "Escuridão Infinita: Liberation",
+                icon: "🌑", baseDodge: 13, flashColor: "rgba(147, 51, 234, 0.65)", colorText: "text-purple-400",
+                badgeStyle: "bg-purple-950/90 text-purple-300 border-purple-500/60",
+                btnStyle: "bg-gradient-to-r from-purple-900 via-indigo-950 to-black border-purple-400 text-purple-200",
+                desc: "220% Dano Sombrio + Drena 45% do dano como Vida",
+                ultDesc: "380% Dano Abissal + Drena 50% em Vida"
+            }
+        };
+
+        // 5 Armas Físicas + 8 Espadas Logia = 13 Armas
+        const PHYSICAL_WEAPONS = [
+            { id: "pw1", category: "weapons", name: "Pedaço de Madeira", icon: "🪵", dmg: 2, crit: 0, price: 0, logia: null, desc: "Galho lascado encontrado no chão da masmorra." },
+            { id: "pw2", category: "weapons", name: "Adaga Enferrujada", icon: "🗡️", dmg: 6, crit: 5, price: 35, logia: null, desc: "Curta, leve e mortal em ataques rápidos." },
+            { id: "pw3", category: "weapons", name: "Gládio de Bronze", icon: "⚔️", dmg: 11, crit: 8, price: 90, logia: null, desc: "A clássica espada curta das legiões de Roma." },
+            { id: "pw4", category: "weapons", name: "Lança Romana", icon: "🔱", dmg: 17, crit: 11, price: 180, logia: null, desc: "Haste longa com ponta de aço perfurante." },
+            { id: "pw5", category: "weapons", name: "Lâmina Eterna do Coliseu", icon: "👑", dmg: 38, crit: 20, price: 680, logia: null, desc: "Forjada pelos mestres ferreiros do Imperador." }
+        ];
+
+        const LOGIA_WEAPONS = [
+            { id: "lw1", category: "logia", name: "Cimitarra Suna (Areia)", icon: "🏜️", dmg: 16, crit: 10, price: 210, logia: "suna", desc: "Lâmina dourada que controla tempestades de areia." },
+            { id: "lw2", category: "logia", name: "Katana Kaze (Vento)", icon: "🌪️", dmg: 21, crit: 15, price: 310, logia: "kaze", desc: "Corta o ar criando lâminas invisíveis de furacão." },
+            { id: "lw3", category: "logia", name: "Espada Mera (Fogo)", icon: "🔥", dmg: 27, crit: 14, price: 430, logia: "mera", desc: "Envolta em chamas vivas que incineram o oponente." },
+            { id: "lw4", category: "logia", name: "Lâmina Hie (Gelo)", icon: "❄️", dmg: 33, crit: 16, price: 560, logia: "hie", desc: "Congela o sangue e imobiliza os inimigos na areia." },
+            { id: "lw5", category: "logia", name: "Sabre Goro (Raio)", icon: "⚡", dmg: 40, crit: 22, price: 720, logia: "goro", desc: "Descarrega relâmpagos divinos em cada golpe." },
+            { id: "lw6", category: "logia", name: "Montante Magu (Magma)", icon: "🌋", dmg: 48, crit: 18, price: 920, logia: "magu", desc: "Aço vulcânico derretido com poder destrutivo extremo." },
+            { id: "lw7", category: "logia", name: "Espada Pika (Luz)", icon: "✨", dmg: 56, crit: 25, price: 1180, logia: "pika", desc: "Feita de fótons sagrados na velocidade da luz." },
+            { id: "lw8", category: "logia", name: "Lâmina Yami (Trevas)", icon: "🌑", dmg: 65, crit: 22, price: 1480, logia: "yami", desc: "Consome a luz e drena a vitalidade dos adversários." }
+        ];
+
+        const ALL_WEAPONS = [...PHYSICAL_WEAPONS, ...LOGIA_WEAPONS];
+
+        // 11 Armaduras Progressivas
+        const ARMORS = [
+            { id: "a1", name: "Trapos de Escravo", icon: "👕", def: 0, hp: 0, stamRegen: 0, price: 0, desc: "Tecido rasgado que não oferece proteção." },
+            { id: "a2", name: "Couro Curtido", icon: "🦺", def: 3, hp: 15, stamRegen: 0, price: 40, desc: "Proteção leve contra cortes superficiais." },
+            { id: "a3", name: "Cota de Malha", icon: "⛓️", def: 6, hp: 35, stamRegen: 0, price: 100, desc: "Anéis de ferro entrelaçados contra lâminas." },
+            { id: "a4", name: "Peitoral de Bronze", icon: "🥉", def: 10, hp: 60, stamRegen: 1, price: 200, desc: "Armadura clássica dos gladiadores veteranos." },
+            { id: "a5", name: "Armadura de Centurião", icon: "🪖", def: 15, hp: 95, stamRegen: 1, price: 350, desc: "Placas reforçadas usadas pelos oficiais de Roma." },
+            { id: "a6", name: "Escudo e Elmo Pretoriano", icon: "🛡️", def: 22, hp: 140, stamRegen: 2, price: 540, desc: "Equipamento de elite da guarda imperial." },
+            { id: "a7", name: "Armadura de Aço Negro", icon: "🦇", def: 28, hp: 190, stamRegen: 2, price: 760, desc: "Forjada nas sombras com ligas ultrarresistentes." },
+            { id: "a8", name: "Armadura do Campeão", icon: "🦁", def: 35, hp: 250, stamRegen: 3, price: 1020, desc: "Forjada para os maiores vencedores do Coliseu." },
+            { id: "a9", name: "Manto Imperial de César", icon: "🏛️", def: 44, hp: 330, stamRegen: 4, price: 1380, desc: "Relíquia dourada usada pelos soberanos de Roma." },
+            { id: "a10", name: "Armadura Titânica de Vulcano", icon: "🔥", def: 55, hp: 430, stamRegen: 5, price: 1850, desc: "Temperada nas lavas do Monte Etna." },
+            { id: "a11", name: "Égide Dourada dos Deuses", icon: "👑", def: 70, hp: 560, stamRegen: 6, price: 2500, desc: "Armadura celestial abençoada pelo Olimpo." }
+        ];
+
+        // 6 Modalidades de Treino
+        const TRAININGS = [
+            { id: "t1", name: "Ergue-Pedras", icon: "🪨", stat: "str", gain: 1, baseCost: 10, stamCost: 14, desc: "+1 Força (Aumenta dano físico e Logia)" },
+            { id: "t2", name: "Esquiva de Estacas", icon: "🏃", stat: "agi", gain: 1, baseCost: 10, stamCost: 14, desc: "+1 Agilidade (Mais esquiva e chance crítica)" },
+            { id: "t3", name: "Resistência Brutal", icon: "🛡️", stat: "vit", gain: 1, baseCost: 10, stamCost: 14, desc: "+1 Vigor (+12 Vida Máx e +5 Energia Máx)" },
+            { id: "t4", name: "Meditação Elemental", icon: "🌀", stat: "logia", gain: 1, baseCost: 14, stamCost: 16, desc: "+1 Domínio Logia (+Dano e +Intangibilidade)" },
+            { id: "t5", name: "Duelo com Espartanos", icon: "⚔️", stat: "str", gain: 2, baseCost: 24, stamCost: 24, desc: "+2 Força (Treino pesado de combate real)" },
+            { id: "t6", name: "Reflexos no Escuro", icon: "🥷", stat: "agi", gain: 2, baseCost: 24, stamCost: 24, desc: "+2 Agilidade (Instinto de sobrevivência extremo)" }
+        ];
+
+        // 8 Categorias de Lutas Normais
+        const NORMAL_TIERS = [
+            {
+                id: 0, title: "1. Fosso dos Escravos", reqFame: 0,
+                enemies: [
+                    { id: "n0_1", name: "Prisioneiro Faminto", icon: "🧟", hp: 42, str: 4, agi: 3, def: 0, gold: 16, fame: 20, desc: "Luta desesperado por uma tigela de sopa." },
+                    { id: "n0_2", name: "Ladrão de Subura", icon: "🥷", hp: 56, str: 6, agi: 6, def: 1, gold: 24, fame: 28, desc: "Ágil e traiçoeiro nos becos de Roma." },
+                    { id: "n0_3", name: "Gladiador Novato", icon: "🗡️", hp: 70, str: 8, agi: 6, def: 2, gold: 32, fame: 35, desc: "Recém-chegado ao Ludus buscando liberdade." }
+                ]
+            },
+            {
+                id: 1, title: "2. Arena de Bronze", reqFame: 80,
+                enemies: [
+                    { id: "n1_1", name: "Mercenário Gaulês", icon: "🪓", hp: 95, str: 11, agi: 8, def: 4, gold: 46, fame: 42, desc: "Empunha um machado pesado de guerra." },
+                    { id: "n1_2", name: "Domador de Lobos", icon: "🐺", hp: 115, str: 13, agi: 12, def: 5, gold: 58, fame: 50, desc: "Rápido e acostumado a caçar na floresta." },
+                    { id: "n1_3", name: "Lanceiro Númida", icon: "🔱", hp: 135, str: 16, agi: 14, def: 6, gold: 72, fame: 60, desc: "Especialista em ataques à distância." }
+                ]
+            },
+            {
+                id: 2, title: "3. Arena de Ferro", reqFame: 200,
+                enemies: [
+                    { id: "n2_1", name: "Murmillo Blindado", icon: "🪖", hp: 175, str: 20, agi: 11, def: 11, gold: 92, fame: 72, desc: "Protegido por placas espessas de bronze." },
+                    { id: "n2_2", name: "Retiário das Sombras", icon: "🕸️", hp: 195, str: 23, agi: 19, def: 9, gold: 112, fame: 84, desc: "Especialista em golpes críticos letais." },
+                    { id: "n2_3", name: "Secutor Implacável", icon: "⚔️", hp: 225, str: 26, agi: 16, def: 13, gold: 135, fame: 95, desc: "Persegue seus alvos sem dar trégua." }
+                ]
+            },
+            {
+                id: 3, title: "4. Feras do Império", reqFame: 380,
+                enemies: [
+                    { id: "n3_1", name: "Leão de Atlas", icon: "🦁", hp: 260, str: 31, agi: 22, def: 12, gold: 160, fame: 110, desc: "Fera selvagem trazida do norte da África." },
+                    { id: "n3_2", name: "Urso Pardo Germânico", icon: "🐻", hp: 310, str: 35, agi: 14, def: 18, gold: 185, fame: 125, desc: "Força bruta capaz de esmagar escudos." },
+                    { id: "n3_3", name: "Rinoceronte Blindado", icon: "🦏", hp: 360, str: 39, agi: 12, def: 24, gold: 215, fame: 140, desc: "Couraça natural quase impenetrável." }
+                ]
+            },
+            {
+                id: 4, title: "5. Guarda Pretoriana", reqFame: 600,
+                enemies: [
+                    { id: "n4_1", name: "Sentinela Pretoriano", icon: "🦅", hp: 400, str: 43, agi: 25, def: 25, gold: 250, fame: 160, desc: "Guerreiro de elite da guarda pessoal de César." },
+                    { id: "n4_2", name: "Executor Imperial", icon: "⚰️", hp: 445, str: 48, agi: 28, def: 27, gold: 290, fame: 180, desc: "Nunca deixou um oponente sair vivo." },
+                    { id: "n4_3", name: "Tribuno de Elite", icon: "🛡️", hp: 490, str: 52, agi: 30, def: 31, gold: 335, fame: 205, desc: "Mestre na arte da defesa e contra-ataque." }
+                ]
+            },
+            {
+                id: 5, title: "6. Campeões Provinciais", reqFame: 880,
+                enemies: [
+                    { id: "n5_1", name: "Campeão de Alexandria", icon: "🏜️", hp: 540, str: 57, agi: 34, def: 33, gold: 385, fame: 235, desc: "Domina técnicas antigas das areias." },
+                    { id: "n5_2", name: "Campeão de Esparta", icon: "🏛️", hp: 600, str: 63, agi: 36, def: 38, gold: 440, fame: 265, desc: "Treinado desde a infância apenas para vencer." },
+                    { id: "n5_3", name: "Berserker Nórdico", icon: "⚡", hp: 660, str: 70, agi: 35, def: 36, gold: 500, fame: 300, desc: "Entra em fúria incontrolável na arena." }
+                ]
+            },
+            {
+                id: 6, title: "7. Lendas de Roma", reqFame: 1200,
+                enemies: [
+                    { id: "n6_1", name: "Centurião Imortal", icon: "🔥", hp: 740, str: 76, agi: 40, def: 44, gold: 580, fame: 340, desc: "Veterano de cem campanhas sangrentas." },
+                    { id: "n6_2", name: "Sombra do Senado", icon: "🌑", hp: 810, str: 83, agi: 48, def: 42, gold: 660, fame: 385, desc: "Assassino lendário contratado pelos senadores." },
+                    { id: "n6_3", name: "Colosso de Bronze", icon: "🗿", hp: 920, str: 90, agi: 32, def: 54, gold: 750, fame: 430, desc: "Gigante coberto de metal sagrado." }
+                ]
+            },
+            {
+                id: 7, title: "8. Semideuses da Arena", reqFame: 1600,
+                enemies: [
+                    { id: "n7_1", name: "Arauto de Vulcano", icon: "🌋", hp: 1050, str: 98, agi: 46, def: 56, gold: 880, fame: 490, desc: "Forjado nas chamas eternas do submundo." },
+                    { id: "n7_2", name: "Valquíria do Olimpo", icon: "✨", hp: 1180, str: 108, agi: 58, def: 58, gold: 1020, fame: 560, desc: "Guerreira celestial veloz como a luz." },
+                    { id: "n7_3", name: "Titã Acorrentado", icon: "⛓️", hp: 1350, str: 120, agi: 44, def: 68, gold: 1200, fame: 650, desc: "Poder ancestral capaz de tremer o Coliseu." }
+                ]
+            }
+        ];
+
+        // 10 Chefões Únicos
+        const BOSSES = [
+            { id: "boss_1", num: 1, name: "Brutallus, o Esmagador", title: "Carrasco das Masmorras", icon: "👹", reqFame: 80, hp: 95, str: 11, agi: 6, def: 4, gold: 80, fame: 75, nextRank: 1, desc: "Usa uma clava de ferro que estilhaça ossos." },
+            { id: "boss_2", num: 2, name: "Tigre de Bengala Rei", title: "Fera Sagrada do Oriente", icon: "🐯", reqFame: 200, hp: 185, str: 20, agi: 16, def: 8, gold: 165, fame: 115, nextRank: 2, desc: "Predador gigantesco com garras mortais." },
+            { id: "boss_3", num: 3, name: "Spiculus, o Invicto", title: "Favorito de Nero", icon: "🗡️", reqFame: 360, hp: 295, str: 30, agi: 21, def: 15, gold: 280, fame: 175, nextRank: 3, desc: "Esgrimista perfeito que nunca perdeu um duelo." },
+            { id: "boss_4", num: 4, name: "Nix, Assassina das Sombras", title: "Lâmina Invisível", icon: "🌑", reqFame: 540, hp: 410, str: 41, agi: 34, def: 18, gold: 420, fame: 230, nextRank: 3, desc: "Esquiva altíssima e ataques críticos venenosos." },
+            { id: "boss_5", num: 5, name: "Vulcano, Ferreiro de Magma", title: "Senhor das Forjas", icon: "🌋", reqFame: 740, hp: 560, str: 53, agi: 24, def: 29, gold: 610, fame: 300, nextRank: 4, desc: "Armadura incandescente que derrete lâminas comuns." },
+            { id: "boss_6", num: 6, name: "Aegis, o Colosso Dourado", title: "Muralha de Roma", icon: "🗿", reqFame: 960, hp: 740, str: 64, agi: 22, def: 42, gold: 850, fame: 380, nextRank: 4, desc: "Escudo impenetrável; exige golpes pesados ou Logia!" },
+            { id: "boss_7", num: 7, name: "Tempestade de Cartago", title: "Flagelo dos Mares", icon: "🌪️", reqFame: 1200, hp: 920, str: 78, agi: 42, def: 38, gold: 1150, fame: 470, nextRank: 5, desc: "Controla ventos cortantes e golpes supersônicos." },
+            { id: "boss_8", num: 8, name: "General Maximus", title: "Comandante das Legiões", icon: "🦅", reqFame: 1480, hp: 1150, str: 92, agi: 45, def: 48, gold: 1500, fame: 580, nextRank: 5, desc: "Estrategista supremo com técnica militar impecável." },
+            { id: "boss_9", num: 9, name: "Imperador Commodus", title: "Soberano do Coliseu", icon: "👑", reqFame: 1800, hp: 1420, str: 108, agi: 52, def: 56, gold: 2100, fame: 720, nextRank: 5, desc: "Luta com armadura imperial e armas abençoadas." },
+            { id: "boss_10", num: 10, name: "Ares Encarnado", title: "Deus Supremo da Guerra", icon: "⚡", reqFame: 2200, hp: 1850, str: 132, agi: 62, def: 68, gold: 3500, fame: 1000, nextRank: 5, desc: "O desafio final absoluto pela imortalidade!" }
+        ];
+
+        // Patrocínios
+        const SPONSORS = [
+            { id: "sp1", name: "Taberna do Baco", icon: "🍷", reqFame: 0, goldBonus: 12 },
+            { id: "sp2", name: "Forja dos Irmãos Silva", icon: "⚒️", reqFame: 150, goldBonus: 30 },
+            { id: "sp3", name: "Casa Mercantil de Óstia", icon: "⛵", reqFame: 400, goldBonus: 65 },
+            { id: "sp4", name: "Senador Cassius", icon: "🏛️", reqFame: 800, goldBonus: 130 },
+            { id: "sp5", name: "Tesouro Imperial de César", icon: "👑", reqFame: 1400, goldBonus: 260 }
+        ];
+
+        // Títulos
+        const TITLES = [
+            { id: "ti1", name: "Sobrevivente da Areia", icon: "🩸", condText: "Vença 3 lutas", bonusText: "+15% Ouro nas vitórias", check: s => s.wins >= 3 },
+            { id: "ti2", name: "O Intocável", icon: "💨", condText: "Tenha 15+ de Agilidade", bonusText: "+6% Esquiva passiva", check: s => s.agi >= 15 },
+            { id: "ti3", name: "Mestre Elemental", icon: "🌀", condText: "Domínio Logia Nível 5+", bonusText: "+12% Dano Logia", check: s => s.logiaMastery >= 5 },
+            { id: "ti4", name: "Caçador de Chefes", icon: "👹", condText: "Derrote 4 Chefões", bonusText: "+10% Chance Crítica", check: s => s.defeatedBosses.length >= 4 },
+            { id: "ti5", name: "Campeão de Torneio", icon: "🏆", condText: "Vença 1 Torneio", bonusText: "+15% Fama nas lutas", check: s => s.tournamentsWon >= 1 },
+            { id: "ti6", name: "Lenda Imortal", icon: "👑", condText: "Derrote todos os 10 Chefes", bonusText: "+20% Dano Total e +15% Ouro", check: s => s.defeatedBosses.length >= 10 }
+        ];
+
+        // ========================================================
+        // ESTADO & SALVAMENTO AUTOMÁTICO
+        // ========================================================
+        const SAVE_KEY = "ascensao_do_gladiador_save_v1";
+        const SLEEP_MAX_CHARGES = 3;
+        const SLEEP_COOLDOWN_MS = 180 * 1000;
+
+        const INITIAL_STATE = {
+            name: "",
+            nameCreated: false,
+            soundEnabled: true,
+            day: 1,
+            gold: 20,
+            fame: 0,
+            rankIndex: 0,
+            hp: 60,
+            maxHp: 60,
+            stamina: 50,
+            maxStamina: 50,
+            str: 5,
+            agi: 5,
+            vit: 5,
+            logiaMastery: 1,
+            weaponId: "pw1",
+            armorId: "a1",
+            ownedWeapons: ["pw1"],
+            ownedArmors: ["a1"],
+            logiaAwakenings: {},
+            potions: 1,
+            wins: 0,
+            losses: 0,
+            defeatedBosses: [],
+            tournamentsWon: 0,
+            sleepCharges: 3,
+            sleepCooldownEnd: null,
+            activeSponsorId: "sp1",
+            activeTitleId: null,
+            dailyQuests: []
+        };
+
+        let state = { ...INITIAL_STATE };
+        let currentArenaMode = "normal";
+        let selectedTier = 0;
+        let currentForgeCat = "weapons";
+
+        let tournament = {
+            active: false,
+            round: 0,
+            enemies: [],
+            rewardGold: 0,
+            rewardFame: 0
+        };
+
+        let battle = {
+            active: false,
+            enemy: null,
+            enemyHp: 0,
+            enemyMaxHp: 0,
+            hype: 20,
+            guarding: false,
+            locked: false,
+            burnTurns: 0,
+            burnDmg: 0,
+            frozenTurns: 0,
+            blindTurns: 0
+        };
+
+        function generateDailyQuests() {
+            const pool = [
+                { id: "q_win3", text: "Vença 3 lutas na Arena", type: "win", target: 3, progress: 0, rewardGold: 65, claimed: false },
+                { id: "q_logia3", text: "Use 3 ataques Logia em combate", type: "logia", target: 3, progress: 0, rewardGold: 80, claimed: false },
+                { id: "q_train2", text: "Treine 2 vezes no Pátio", type: "train", target: 2, progress: 0, rewardGold: 55, claimed: false },
+                { id: "q_crowd2", text: "Clame a plateia 2 vezes", type: "crowd", target: 2, progress: 0, rewardGold: 50, claimed: false },
+                { id: "q_heavy3", text: "Acerte 3 Golpes Pesados", type: "heavy", target: 3, progress: 0, rewardGold: 70, claimed: false }
+            ];
+            return pool.sort(() => 0.5 - Math.random()).slice(0, 3);
+        }
+
+        function updateQuestProgress(type, amount = 1) {
+            if (!Array.isArray(state.dailyQuests)) return;
+            let anyCompleted = false;
+            state.dailyQuests.forEach(q => {
+                if (!q.claimed && q.type === type) {
+                    q.progress = Math.min(q.target, q.progress + amount);
+                    if (q.progress >= q.target) anyCompleted = true;
+                }
+            });
+            if (anyCompleted) {
+                showToast("📜 Missão Diária concluída! Resgate na aba Missões!");
+            }
+        }
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(SAVE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    state = {
+                        ...INITIAL_STATE,
+                        ...parsed,
+                        ownedWeapons: Array.isArray(parsed.ownedWeapons) ? parsed.ownedWeapons : ["pw1"],
+                        ownedArmors: Array.isArray(parsed.ownedArmors) ? parsed.ownedArmors : ["a1"],
+                        defeatedBosses: Array.isArray(parsed.defeatedBosses) ? parsed.defeatedBosses : [],
+                        logiaAwakenings: parsed.logiaAwakenings && typeof parsed.logiaAwakenings === "object" ? parsed.logiaAwakenings : {},
+                        dailyQuests: Array.isArray(parsed.dailyQuests) && parsed.dailyQuests.length ? parsed.dailyQuests : generateDailyQuests()
+                    };
+                    if (parsed.name && parsed.name.trim() !== "") {
+                        state.nameCreated = true;
+                    }
+                } else {
+                    state.dailyQuests = generateDailyQuests();
+                }
+            } catch (e) {
+                state.dailyQuests = generateDailyQuests();
+            }
+
+            const unlockedTiers = NORMAL_TIERS.filter(t => state.fame >= t.reqFame);
+            if (unlockedTiers.length > 0) {
+                selectedTier = unlockedTiers[unlockedTiers.length - 1].id;
+            }
+
+            checkSleepCooldown();
+            if (!state.nameCreated || !state.name) {
+                openStartScreen();
+            }
+            renderAll();
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+            } catch (e) {}
+        }
+
+        function toggleSound() {
+            state.soundEnabled = !state.soundEnabled;
+            if (state.soundEnabled) {
+                initAudio();
+                playSfx("guard");
+                showToast("🔊 Som ativado!");
+            } else {
+                showToast("🔇 Som desativado!");
+            }
+            saveState();
+            renderAll();
+        }
+
+        function openStartScreen() {
+            const input = document.getElementById("input-start-name");
+            input.value = "";
+            document.getElementById("start-screen").classList.remove("hidden");
+            setTimeout(() => input.focus(), 150);
+        }
+
+        function confirmStartCareer() {
+            const input = document.getElementById("input-start-name");
+            const chosenName = input.value.trim();
+            if (!chosenName) {
+                showToast("⚠️ Digite um nome para o seu Gladiador!");
+                input.focus();
+                return;
+            }
+            initAudio();
+            playSfx("victory");
+            state.name = chosenName;
+            state.nameCreated = true;
+            document.getElementById("start-screen").classList.add("hidden");
+            saveState();
+            renderAll();
+            showToast(`⚔️ Bem-vindo à arena, ${state.name}!`);
+        }
+
+        // ========================================================
+        // HELPERS DE EQUIPAMENTO, DESPERTAR E BÔNUS
+        // ========================================================
+        function getWeapon() {
+            return ALL_WEAPONS.find(w => w.id === state.weaponId) || PHYSICAL_WEAPONS[0];
+        }
+
+        function getArmor() {
+            return ARMORS.find(a => a.id === state.armorId) || ARMORS[0];
+        }
+
+        function getAwakenLevel(weaponId) {
+            return state.logiaAwakenings[weaponId] || 1;
+        }
+
+        function getEffectiveWeaponDmg(weapon = getWeapon()) {
+            if (!weapon.logia) return weapon.dmg;
+            const lvl = getAwakenLevel(weapon.id);
+            return Math.round(weapon.dmg * (1 + (lvl - 1) * 0.18));
+        }
+
+        function getTotalMaxHp() {
+            return state.maxHp + (getArmor().hp || 0);
+        }
+
+        function getLogiaDodgeChance(weapon = getWeapon()) {
+            if (!weapon || !weapon.logia) return 0;
+            const logiaObj = LOGIA_ELEMENTS[weapon.logia];
+            const lvl = getAwakenLevel(weapon.id);
+            return Math.min(55, Math.round(logiaObj.baseDodge + (state.logiaMastery - 1) * 1.5 + (lvl - 1) * 3));
+        }
+
+        function getTrainCost(training) {
+            const currentStatVal = training.stat === "logia" ? state.logiaMastery : state[training.stat];
+            return Math.floor(training.baseCost + Math.pow(Math.max(0, currentStatVal - 1), 1.35) * 3);
+        }
+
+        function getActiveSponsor() {
+            return SPONSORS.find(s => s.id === state.activeSponsorId) || SPONSORS[0];
+        }
+
+        function getActiveTitle() {
+            return TITLES.find(t => t.id === state.activeTitleId) || null;
+        }
+
+        function showToast(msg) {
+            const el = document.getElementById("toast");
+            el.textContent = msg;
+            el.classList.remove("opacity-0");
+            clearTimeout(window._toastTimeout);
+            window._toastTimeout = setTimeout(() => el.classList.add("opacity-0"), 2400);
+        }
+
+        // ========================================================
+        // EVENTOS ALEATÓRIOS NO LUDUS
+        // ========================================================
+        function triggerRandomLudusEvent() {
+            if (Math.random() > 0.32) return;
+
+            const events = [
+                {
+                    icon: "🧙‍♂️",
+                    title: "Mercador Misterioso",
+                    desc: "Um viajante encapuzado oferece um Elixir de Força raríssimo nos corredores do Ludus por 25 moedas.",
+                    choices: [
+                        {
+                            label: "Comprar Elixir (+2 Força) • 25 🪙",
+                            style: "btn-gold",
+                            action: () => {
+                                if (state.gold < 25) return showToast("Ouro insuficiente!");
+                                state.gold -= 25;
+                                state.str += 2;
+                                playSfx("victory");
+                                showToast("💪 +2 de Força conquistados!");
+                                closeEventModal();
+                            }
+                        },
+                        { label: "Recusar oferta", style: "btn-dark", action: closeEventModal }
+                    ]
+                },
+                {
+                    icon: "🎲",
+                    title: "Aposta dos Guardas",
+                    desc: "Os guardas da arena estão apostando dados e te chamam para arriscar 30 moedas de ouro.",
+                    choices: [
+                        {
+                            label: "Apostar 30 🪙 (50% chance de ganhar 75 🪙)",
+                            style: "btn-gold",
+                            action: () => {
+                                if (state.gold < 30) return showToast("Ouro insuficiente!");
+                                state.gold -= 30;
+                                if (Math.random() < 0.5) {
+                                    state.gold += 75;
+                                    playSfx("victory");
+                                    showToast("🎉 Você ganhou +75 🪙 nos dados!");
+                                } else {
+                                    playSfx("heavy");
+                                    showToast("💸 Você perdeu 30 🪙 nos dados!");
+                                }
+                                closeEventModal();
+                            }
+                        },
+                        { label: "Ignorar aposta", style: "btn-dark", action: closeEventModal }
+                    ]
+                },
+                {
+                    icon: "🔮",
+                    title: "Sacerdote do Templo",
+                    desc: "Um sacerdote sente a aura elemental da sua lâmina e oferece uma bênção espiritual.",
+                    choices: [
+                        {
+                            label: "Aceitar Bênção (+1 Domínio Logia & +20 Energia)",
+                            style: "btn-gold",
+                            action: () => {
+                                state.logiaMastery += 1;
+                                state.stamina = Math.min(state.maxStamina, state.stamina + 20);
+                                playSfx("logia");
+                                showToast("🌀 Domínio Logia +1 e +20 Energia!");
+                                closeEventModal();
+                            }
+                        }
+                    ]
+                },
+                {
+                    icon: "💉",
+                    title: "Médico Clandestino",
+                    desc: "Um cirurgião oferece tratamento rápido de ervas e bandagens por 10 moedas.",
+                    choices: [
+                        {
+                            label: "Curar 100% da Vida • 10 🪙",
+                            style: "btn-gold",
+                            action: () => {
+                                if (state.gold < 10) return showToast("Ouro insuficiente!");
+                                state.gold -= 10;
+                                state.hp = getTotalMaxHp();
+                                playSfx("guard");
+                                showToast("❤️ Vida 100% restaurada!");
+                                closeEventModal();
+                            }
+                        },
+                        { label: "Estou bem assim", style: "btn-dark", action: closeEventModal }
+                    ]
+                }
+            ];
+
+            const ev = events[Math.floor(Math.random() * events.length)];
+            document.getElementById("ev-icon").textContent = ev.icon;
+            document.getElementById("ev-title").textContent = ev.title;
+            document.getElementById("ev-desc").textContent = ev.desc;
+
+            const choicesDiv = document.getElementById("ev-choices");
+            choicesDiv.innerHTML = "";
+            ev.choices.forEach(ch => {
+                const btn = document.createElement("button");
+                btn.className = `w-full py-2.5 px-3 rounded-xl font-bold text-xs ${ch.style}`;
+                btn.textContent = ch.label;
+                btn.onclick = () => {
+                    ch.action();
+                    saveState();
+                    renderAll();
+                };
+                choicesDiv.appendChild(btn);
+            });
+
+            document.getElementById("event-modal").classList.remove("hidden");
+        }
+
+        function closeEventModal() {
+            document.getElementById("event-modal").classList.add("hidden");
+        }
+
+        // ========================================================
+        // RENDERIZAÇÃO GERAL
+        // ========================================================
+        function renderAll() {
+            const rank = RANKS[state.rankIndex] || RANKS[RANKS.length - 1];
+            const totalMaxHp = getTotalMaxHp();
+            if (state.hp > totalMaxHp) state.hp = totalMaxHp;
+            const activeTitle = getActiveTitle();
+
+            document.getElementById("top-rank-icon").textContent = activeTitle ? activeTitle.icon : rank.icon;
+            document.getElementById("top-name").textContent = state.name || "Gladiador";
+            document.getElementById("top-day").textContent = `Dia ${state.day}`;
+            document.getElementById("top-rank").textContent = activeTitle ? `${activeTitle.name} • ${rank.name}` : rank.name;
+            document.getElementById("btn-sound").textContent = state.soundEnabled ? "🔊" : "🔇";
+            document.getElementById("top-gold").textContent = state.gold;
+            document.getElementById("top-fame").textContent = state.fame;
+
+            document.getElementById("top-hp-text").textContent = `${state.hp} / ${totalMaxHp}`;
+            document.getElementById("top-hp-bar").style.width = `${Math.max(0, Math.min(100, (state.hp / totalMaxHp) * 100))}%`;
+
+            document.getElementById("top-stam-text").textContent = `${state.stamina} / ${state.maxStamina}`;
+            document.getElementById("top-stam-bar").style.width = `${Math.max(0, Math.min(100, (state.stamina / state.maxStamina) * 100))}%`;
+
+            if (state.rankIndex < RANKS.length - 1) {
+                const pct = Math.max(0, Math.min(100, ((state.fame - rank.minFame) / (rank.reqFame - rank.minFame)) * 100));
+                document.getElementById("rank-fame-progress").textContent = `${state.fame} / ${rank.reqFame} Fama`;
+                document.getElementById("rank-progress-bar").style.width = `${pct}%`;
+                document.getElementById("rank-hint").innerHTML = state.fame >= rank.reqFame
+                    ? `<span class="text-[#e2a83e] font-bold">🔥 Fama atingida! Desafie os Chefões!</span>`
+                    : `Chefões derrotados: ${state.defeatedBosses.length}/10 • Ganhe Fama nas lutas!`;
+            } else {
+                document.getElementById("rank-fame-progress").textContent = `${state.fame} Fama (MÁX)`;
+                document.getElementById("rank-progress-bar").style.width = `100%`;
+                document.getElementById("rank-hint").textContent = `Você é uma Lenda do Coliseu! Chefões derrotados: ${state.defeatedBosses.length}/10`;
+            }
+
+            const hasReadyQuest = state.dailyQuests && state.dailyQuests.some(q => !q.claimed && q.progress >= q.target);
+            const qDot = document.getElementById("quest-dot");
+            if (qDot) qDot.classList.toggle("hidden", !hasReadyQuest);
+
+            renderArenaLobby();
+            renderTraining();
+            renderForge();
+            renderLudus();
+        }
+
+        function switchMainTab(tab) {
+            if (battle.active) {
+                showToast("Conclua a batalha na Arena primeiro!");
+                return;
+            }
+            ["arena", "train", "forge", "ludus"].forEach(t => {
+                document.getElementById(`view-${t}`).classList.add("hidden");
+                const nav = document.getElementById(`nav-${t}`);
+                nav.classList.remove("text-[#e2a83e]", "bg-[#e2a83e]/15", "font-bold");
+                nav.classList.add("text-stone-400");
+            });
+            document.getElementById(`view-${tab}`).classList.remove("hidden");
+            const activeNav = document.getElementById(`nav-${tab}`);
+            activeNav.classList.remove("text-stone-400");
+            activeNav.classList.add("text-[#e2a83e]", "bg-[#e2a83e]/15", "font-bold");
+            renderAll();
+        }
+
+        // ========================================================
+        // ARENA: 8 CATEGORIAS + 10 CHEFÕES + TORNEIO + MISSÕES
+        // ========================================================
+        function switchArenaMode(mode) {
+            currentArenaMode = mode;
+            ["normal", "bosses", "tournament", "quests"].forEach(m => {
+                const btn = document.getElementById(`amode-${m}`);
+                if (m === mode) {
+                    btn.className = "py-1.5 rounded-lg text-[11px] font-bold transition bg-[#e2a83e] text-stone-950 shadow relative";
+                } else {
+                    btn.className = "py-1.5 rounded-lg text-[11px] font-bold transition text-stone-400 hover:text-white relative";
+                }
+            });
+            renderArenaLobby();
+        }
+
+        function selectNormalTier(tierId) {
+            selectedTier = tierId;
+            renderArenaLobby();
+        }
+
+        function renderArenaLobby() {
+            const container = document.getElementById("arena-mode-content");
+            container.innerHTML = "";
+
+            if (currentArenaMode === "normal") {
+                let tierPills = `<div class="flex gap-1.5 overflow-x-auto pb-1.5">`;
+                NORMAL_TIERS.forEach(t => {
+                    const unlocked = state.fame >= t.reqFame;
+                    const active = selectedTier === t.id;
+                    tierPills += `
+                        <button onclick="${unlocked ? `selectNormalTier(${t.id})` : `showToast('Requer ${t.reqFame} de Fama!')`}"
+                            class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold shrink-0 border transition ${
+                                active ? 'bg-[#e2a83e] text-stone-950 border-[#f7cf79]' :
+                                unlocked ? 'bg-[#171412] text-stone-200 border-stone-700' :
+                                'bg-black/60 text-stone-600 border-stone-900'
+                            }">
+                            ${unlocked ? t.title : `🔒 ${t.reqFame} Fama`}
+                        </button>
+                    `;
+                });
+                tierPills += `</div>`;
+                container.innerHTML += tierPills;
+
+                const tierObj = NORMAL_TIERS.find(t => t.id === selectedTier) || NORMAL_TIERS[0];
+                tierObj.enemies.forEach(op => {
+                    container.innerHTML += `
+                        <div class="roman-card rounded-xl p-3 flex items-center justify-between gap-2.5">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div class="w-12 h-12 rounded-xl bg-[#1f1b18] border border-stone-700 flex items-center justify-center text-2xl shrink-0">
+                                    ${op.icon}
+                                </div>
+                                <div class="min-w-0">
+                                    <h3 class="font-bold text-sm text-white truncate">${op.name}</h3>
+                                    <p class="text-[11px] text-stone-400 truncate">${op.desc}</p>
+                                    <div class="flex gap-2.5 mt-1 text-[11px] font-bold">
+                                        <span class="text-[#f26b70]">❤️ ${op.hp}</span>
+                                        <span class="text-[#e2a83e]">+${op.gold} 🪙</span>
+                                        <span class="text-purple-400">+${op.fame} 🏛️</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <button onclick="startNormalBattle('${op.id}')" class="btn-gold px-3.5 py-2.5 rounded-xl font-bold text-xs shrink-0">
+                                Lutar ⚔️
+                            </button>
+                        </div>
+                    `;
+                });
+            }
+            else if (currentArenaMode === "bosses") {
+                container.innerHTML += `
+                    <div class="text-center pb-1">
+                        <span class="text-[11px] text-stone-400">Derrote os <b class="text-[#e2a83e]">10 Chefões Únicos</b> do Coliseu!</span>
+                    </div>
+                `;
+                BOSSES.forEach(b => {
+                    const locked = state.fame < b.reqFame;
+                    const defeated = state.defeatedBosses.includes(b.id);
+                    container.innerHTML += `
+                        <div class="roman-card rounded-xl p-3 flex items-center justify-between gap-2.5 border-[#e2a83e]/60 bg-gradient-to-r from-[#1b1714] to-[#261113]">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div class="w-12 h-12 rounded-xl bg-[#7a171b]/60 border border-[#e2a83e] flex items-center justify-center text-2xl shrink-0 relative">
+                                    ${b.icon}
+                                    <span class="absolute -top-1.5 -left-1.5 bg-black border border-[#e2a83e] text-[#e2a83e] text-[9px] font-black px-1.5 rounded-full">#${b.num}</span>
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-1.5">
+                                        <h3 class="font-epic font-bold text-sm text-[#e2a83e] truncate">${b.name}</h3>
+                                        ${defeated ? '<span class="text-[9px] bg-emerald-950 text-emerald-300 border border-emerald-600/40 px-1.5 py-0.5 rounded font-bold">Vencido</span>' : ''}
+                                    </div>
+                                    <p class="text-[10px] font-semibold text-amber-200/80">${b.title}</p>
+                                    <p class="text-[11px] text-stone-400 truncate">${b.desc}</p>
+                                    <div class="flex gap-2.5 mt-1 text-[11px] font-bold">
+                                        <span class="text-[#f26b70]">❤️ ${b.hp}</span>
+                                        <span class="text-[#e2a83e]">+${b.gold} 🪙</span>
+                                        <span class="text-purple-400">+${b.fame} 🏛️</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <button onclick="startBossBattle('${b.id}')" ${locked ? 'disabled' : ''} class="${locked ? 'bg-stone-900 text-stone-500 border border-stone-800' : 'btn-crimson'} px-3 py-2.5 rounded-xl font-bold text-xs shrink-0">
+                                ${locked ? `🔒 ${b.reqFame} Fama` : (defeated ? 'Revanche' : 'Desafiar 👹')}
+                            </button>
+                        </div>
+                    `;
+                });
+            }
+            else if (currentArenaMode === "tournament") {
+                const tierObj = NORMAL_TIERS.find(t => t.id === selectedTier) || NORMAL_TIERS[0];
+                const estGold = tierObj.enemies.reduce((acc, e) => acc + e.gold, 0) + 120 * (tierObj.id + 1);
+                const estFame = tierObj.enemies.reduce((acc, e) => acc + e.fame, 0) + 80 * (tierObj.id + 1);
+
+                container.innerHTML = `
+                    <div class="roman-card rounded-2xl p-4 text-center space-y-3 border-[#e2a83e]/70 bg-gradient-to-b from-[#241a10] to-[#120f0d]">
+                        <div class="text-4xl">🏆</div>
+                        <h3 class="font-epic text-base font-black text-[#e2a83e]">Torneio Eliminatório</h3>
+                        <p class="text-xs text-stone-300 leading-relaxed">
+                            Enfrente <b>3 lutas seguidas</b> sem descanso entre elas! Vença todas para ganhar um Troféu e um prêmio extra.
+                        </p>
+                        <div class="bg-black/70 border border-stone-800 rounded-xl p-3 text-xs space-y-1">
+                            <div class="text-stone-400">Categoria: <b class="text-white">${tierObj.title}</b></div>
+                            <div class="text-stone-400">Troféus: <b class="text-amber-300">${state.tournamentsWon} 🏆</b></div>
+                            <div class="pt-1 flex justify-center gap-4 font-bold">
+                                <span class="text-[#e2a83e]">+${estGold} 🪙</span>
+                                <span class="text-[#f26b70]">+${estFame} 🏛️</span>
+                            </div>
+                        </div>
+                        <button onclick="startTournament()" class="w-full btn-gold py-3 rounded-xl font-epic font-black text-sm uppercase tracking-wider shadow-lg">
+                            ⚔️ Iniciar Torneio (3 Lutas)
+                        </button>
+                    </div>
+                `;
+            }
+            else if (currentArenaMode === "quests") {
+                container.innerHTML += `
+                    <div class="flex items-center justify-between px-1">
+                        <span class="text-xs font-bold text-[#e2a83e]">📜 Missões Diárias</span>
+                        <button onclick="refreshDailyQuests()" class="text-[11px] bg-[#1f1b18] border border-stone-700 text-stone-300 px-2.5 py-1 rounded-lg font-semibold">
+                            🔄 Trocar (15 🪙)
+                        </button>
+                    </div>
+                `;
+                state.dailyQuests.forEach((q, idx) => {
+                    const done = q.progress >= q.target;
+                    const pct = Math.min(100, Math.round((q.progress / q.target) * 100));
+                    container.innerHTML += `
+                        <div class="roman-card rounded-xl p-3 flex items-center justify-between gap-2.5">
+                            <div class="flex-1 min-w-0">
+                                <div class="flex justify-between items-center mb-1">
+                                    <h4 class="font-bold text-xs text-white truncate">${q.text}</h4>
+                                    <span class="text-[11px] font-bold text-stone-400">${q.progress}/${q.target}</span>
+                                </div>
+                                <div class="w-full h-2 bg-black rounded-full overflow-hidden border border-stone-800">
+                                    <div class="h-full bg-emerald-500 transition-all" style="width: ${pct}%"></div>
+                                </div>
+                            </div>
+                            ${q.claimed
+                                ? `<span class="px-3 py-2 rounded-xl bg-stone-900 text-stone-500 font-bold text-xs shrink-0">Resgatado</span>`
+                                : done
+                                    ? `<button onclick="claimDailyQuest(${idx})" class="btn-gold px-3 py-2 rounded-xl font-bold text-xs shrink-0">+${q.rewardGold} 🪙</button>`
+                                    : `<span class="px-2.5 py-2 rounded-xl bg-black/60 border border-stone-800 text-[#e2a83e] font-bold text-xs shrink-0">+${q.rewardGold} 🪙</span>`
+                            }
+                        </div>
+                    `;
+                });
+            }
+        }
+
+        function claimDailyQuest(idx) {
+            const q = state.dailyQuests[idx];
+            if (!q || q.claimed || q.progress < q.target) return;
+            q.claimed = true;
+            state.gold += q.rewardGold;
+            playSfx("victory");
+            showToast(`🪙 +${q.rewardGold} Ouro resgatado!`);
+            saveState();
+            renderAll();
+        }
+
+        function refreshDailyQuests() {
+            if (state.gold < 15) return showToast("Ouro insuficiente (15 🪙)!");
+            state.gold -= 15;
+            state.dailyQuests = generateDailyQuests();
+            playSfx("guard");
+            showToast("📜 Novas missões geradas!");
+            saveState();
+            renderAll();
+        }
+
+        function startNormalBattle(opId) {
+            if (state.hp <= 5) return showToast("Vida muito baixa! Descanse ou use uma poção.");
+            if (state.stamina < 8) return showToast("Energia insuficiente! Descanse no Ludus.");
+            let found = null;
+            for (const t of NORMAL_TIERS) {
+                const m = t.enemies.find(e => e.id === opId);
+                if (m) { found = { ...m, isBoss: false }; break; }
+            }
+            if (!found) return;
+            tournament.active = false;
+            launchCombat(found);
+        }
+
+        function startBossBattle(bossId) {
+            if (state.hp <= 5) return showToast("Vida muito baixa! Descanse ou use uma poção.");
+            if (state.stamina < 8) return showToast("Energia insuficiente! Descanse no Ludus.");
+            const b = BOSSES.find(x => x.id === bossId);
+            if (!b) return;
+            tournament.active = false;
+            launchCombat({ ...b, isBoss: true });
+        }
+
+        function startTournament() {
+            if (state.hp <= 15) return showToast("Recupere sua Vida antes do Torneio!");
+            if (state.stamina < 15) return showToast("Recupere sua Energia antes do Torneio!");
+            const tierObj = NORMAL_TIERS.find(t => t.id === selectedTier) || NORMAL_TIERS[0];
+            tournament = {
+                active: true,
+                round: 0,
+                enemies: tierObj.enemies.map(e => ({ ...e, isBoss: false })),
+                rewardGold: tierObj.enemies.reduce((acc, e) => acc + e.gold, 0) + 120 * (tierObj.id + 1),
+                rewardFame: tierObj.enemies.reduce((acc, e) => acc + e.fame, 0) + 80 * (tierObj.id + 1)
+            };
+            launchCombat(tournament.enemies[0]);
+        }
+
+        function launchCombat(op) {
+            initAudio();
+            playSfx("sword");
+
+            battle = {
+                active: true,
+                enemy: op,
+                enemyHp: op.hp,
+                enemyMaxHp: op.hp,
+                hype: 20,
+                guarding: false,
+                locked: false,
+                burnTurns: 0,
+                burnDmg: 0,
+                frozenTurns: 0,
+                blindTurns: 0
+            };
+
+            document.getElementById("arena-lobby").classList.add("hidden");
+            document.getElementById("arena-combat").classList.remove("hidden");
+            document.getElementById("bottom-nav").classList.add("opacity-40", "pointer-events-none");
+
+            const tourneyBanner = document.getElementById("combat-tournament-banner");
+            if (tournament.active) {
+                tourneyBanner.classList.remove("hidden");
+                document.getElementById("combat-tournament-label").textContent = `🏆 TORNEIO ELIMINATÓRIO • LUTA ${tournament.round + 1} / 3`;
+            } else {
+                tourneyBanner.classList.add("hidden");
+            }
+
+            const weapon = getWeapon();
+            const logia = weapon.logia ? LOGIA_ELEMENTS[weapon.logia] : null;
+            const logiaBtn = document.getElementById("btn-combat-logia");
+
+            document.getElementById("combat-player-icon").textContent = weapon.icon;
+            document.getElementById("combat-enemy-icon").textContent = op.icon;
+            document.getElementById("combat-enemy-name").textContent = op.name;
+            document.getElementById("combat-enemy-short").textContent = op.name.split(" ")[0].replace(",", "");
+            document.getElementById("combat-enemy-tag").textContent = op.isBoss ? `CHEFE #${op.num} • ${op.title}` : "Gladiador da Arena";
+
+            if (logia) {
+                const dodgePct = getLogiaDodgeChance(weapon);
+                const lvl = getAwakenLevel(weapon.id);
+                document.getElementById("combat-player-logia-tag").textContent = `${logia.icon} Nv.${lvl} • ${dodgePct}% Intangível`;
+                document.getElementById("combat-player-logia-tag").className = `text-[9px] font-bold mt-0.5 h-3.5 ${logia.colorText}`;
+                logiaBtn.className = `w-full py-2.5 px-3.5 rounded-xl border text-xs font-bold flex items-center justify-between shadow-lg transition active:scale-98 ${logia.btnStyle}`;
+                document.getElementById("combat-logia-icon").textContent = logia.icon;
+                document.getElementById("combat-logia-name").textContent = `${logia.skill} (Nv.${lvl})`;
+                document.getElementById("combat-logia-desc").textContent = logia.desc;
+                document.getElementById("combat-logia-cost").classList.remove("hidden");
+
+                document.getElementById("ult-icon").textContent = logia.icon;
+                document.getElementById("ult-title").textContent = `DESPERTAR: ${logia.ultName}`;
+                document.getElementById("ult-desc").textContent = logia.ultDesc;
+            } else {
+                document.getElementById("combat-player-logia-tag").textContent = "";
+                logiaBtn.className = "w-full py-2.5 px-3.5 rounded-xl bg-[#171412] border border-stone-800 text-stone-500 text-xs font-bold flex items-center justify-between opacity-75";
+                document.getElementById("combat-logia-icon").textContent = "🔒";
+                document.getElementById("combat-logia-name").textContent = "Poder Logia Bloqueado";
+                document.getElementById("combat-logia-desc").textContent = "Equipe uma Espada Logia na Forja para liberar";
+                document.getElementById("combat-logia-cost").classList.add("hidden");
+            }
+
+            document.getElementById("combat-log").innerHTML = `<p class="text-[#e2a83e]">⚔️ A luta contra <b>${op.name}</b> começou!${logia ? ` Poder <b>${logia.name}</b> ativo!` : ''}</p>`;
+            updateBattleUI();
+        }
+
+        function updateBattleUI() {
+            const totalMaxHp = getTotalMaxHp();
+            document.getElementById("top-hp-text").textContent = `${state.hp} / ${totalMaxHp}`;
+            document.getElementById("top-hp-bar").style.width = `${Math.max(0, (state.hp / totalMaxHp) * 100)}%`;
+            document.getElementById("top-stam-text").textContent = `${state.stamina} / ${state.maxStamina}`;
+            document.getElementById("top-stam-bar").style.width = `${Math.max(0, (state.stamina / state.maxStamina) * 100)}%`;
+
+            document.getElementById("combat-enemy-hp-text").textContent = `${battle.enemyHp} / ${battle.enemyMaxHp} HP`;
+            document.getElementById("combat-enemy-hp-bar").style.width = `${Math.max(0, (battle.enemyHp / battle.enemyMaxHp) * 100)}%`;
+
+            const mult = (1 + (battle.hype / 100) * 0.6).toFixed(2);
+            document.getElementById("combat-hype-bar").style.width = `${battle.hype}%`;
+            document.getElementById("combat-hype-text").textContent = `${battle.hype}%`;
+            document.getElementById("combat-mult-badge").textContent = `${mult}x Prêmio`;
+            document.getElementById("combat-potions").textContent = state.potions;
+
+            const weapon = getWeapon();
+            const ultBtn = document.getElementById("btn-combat-ultimate");
+            if (weapon.logia && battle.hype >= 100) {
+                ultBtn.classList.remove("hidden");
+            } else {
+                ultBtn.classList.add("hidden");
+            }
+
+            const st = [];
+            if (battle.frozenTurns > 0) st.push(`❄️ Congelado (${battle.frozenTurns}t)`);
+            if (battle.burnTurns > 0) st.push(`🔥 Queimando (${battle.burnTurns}t)`);
+            if (battle.blindTurns > 0) st.push(`🏜️ Cego (${battle.blindTurns}t)`);
+            document.getElementById("combat-enemy-status").textContent = st.length ? st.join(" • ") : "Pronto";
+        }
+
+        function logBattle(html) {
+            const log = document.getElementById("combat-log");
+            const p = document.createElement("p");
+            p.innerHTML = html;
+            log.appendChild(p);
+            log.scrollTop = log.scrollHeight;
+        }
+
+        function popFloatText(boxId, text, colorClass) {
+            const box = document.getElementById(boxId);
+            const el = document.createElement("div");
+            el.className = `float-dmg font-epic font-black text-base ${colorClass}`;
+            el.textContent = text;
+            box.appendChild(el);
+            setTimeout(() => el.remove(), 1100);
+        }
+
+        function playAnim(boxId, cls) {
+            const el = document.getElementById(boxId);
+            el.classList.remove(cls);
+            void el.offsetWidth;
+            el.classList.add(cls);
+        }
+
+        function doCombatAction(action) {
+            if (!battle.active || battle.locked) return;
+            const weapon = getWeapon();
+            const effectiveDmg = getEffectiveWeaponDmg(weapon);
+            const logia = weapon.logia ? LOGIA_ELEMENTS[weapon.logia] : null;
+            const title = getActiveTitle();
+            battle.guarding = false;
+
+            const titleDmgMult = title && title.id === "ti6" ? 1.2 : 1.0;
+            const titleCritBonus = title && title.id === "ti4" ? 10 : 0;
+            const titleLogiaMult = title && title.id === "ti3" ? 1.12 : 1.0;
+
+            if (action === "attack" && state.stamina < 8) return showToast("Energia insuficiente!");
+            if (action === "heavy" && state.stamina < 18) return showToast("Precisa de 18 Energia!");
+            if (action === "crowd" && state.stamina < 10) return showToast("Precisa de 10 Energia!");
+            if (action === "logia") {
+                if (!logia) return showToast("Equipe uma Espada Logia na Forja!");
+                if (state.stamina < 22) return showToast("Precisa de 22 Energia!");
+            }
+            if (action === "ultimate") {
+                if (!logia || battle.hype < 100) return showToast("Precisa de 100% de Plateia e Espada Logia!");
+            }
+
+            battle.locked = true;
+
+            if (action === "attack") {
+                state.stamina -= 8;
+                playAnim("player-fighter-box", "anim-lunge-r");
+                const hitRate = Math.min(96, 87 + (state.agi - battle.enemy.agi) * 1.5);
+                if (Math.random() * 100 <= hitRate) {
+                    const isCrit = Math.random() * 100 <= (8 + state.agi * 1.2 + weapon.crit + titleCritBonus);
+                    let dmg = (state.str * 1.35 + effectiveDmg) * titleDmgMult * (0.92 + Math.random() * 0.2);
+                    if (isCrit) {
+                        dmg *= 1.55;
+                        playSfx("crit");
+                        triggerScreenShake();
+                    } else {
+                        playSfx("sword");
+                    }
+                    const finalDmg = Math.max(2, Math.round(dmg - battle.enemy.def * 0.45));
+                    battle.enemyHp = Math.max(0, battle.enemyHp - finalDmg);
+                    battle.hype = Math.min(100, battle.hype + (isCrit ? 15 : 8));
+                    playAnim("enemy-fighter-box", "anim-shake");
+                    popFloatText("enemy-fighter-box", isCrit ? `💥 -${finalDmg}!` : `-${finalDmg}`, isCrit ? "text-[#e2a83e] text-lg" : "text-[#f26b70]");
+                    logBattle(`⚔️ Você atacou causando <b>${finalDmg} de dano</b>${isCrit ? ' <span class="text-[#e2a83e]">(CRÍTICO!)</span>' : ''}.`);
+                } else {
+                    playSfx("guard");
+                    popFloatText("enemy-fighter-box", "Desviou!", "text-stone-400");
+                    logBattle(`💨 ${battle.enemy.name} desviou do seu ataque!`);
+                }
+            }
+            else if (action === "heavy") {
+                state.stamina -= 18;
+                playAnim("player-fighter-box", "anim-lunge-r");
+                const hitRate = Math.min(89, 72 + (state.agi - battle.enemy.agi) * 1.2);
+                if (Math.random() * 100 <= hitRate) {
+                    const isCrit = Math.random() * 100 <= (10 + state.agi + weapon.crit + titleCritBonus);
+                    let dmg = (state.str * 2.1 + effectiveDmg * 1.55) * titleDmgMult * (0.95 + Math.random() * 0.2);
+                    if (isCrit) dmg *= 1.45;
+                    const finalDmg = Math.max(4, Math.round(dmg - battle.enemy.def * 0.35));
+                    battle.enemyHp = Math.max(0, battle.enemyHp - finalDmg);
+                    battle.hype = Math.min(100, battle.hype + 18);
+                    updateQuestProgress("heavy", 1);
+                    playSfx("heavy");
+                    triggerScreenShake();
+                    playAnim("enemy-fighter-box", "anim-shake");
+                    popFloatText("enemy-fighter-box", `💥 -${finalDmg}!`, "text-orange-400 text-xl");
+                    logBattle(`💥 <b>GOLPE PESADO!</b> Impacto de <b>${finalDmg} de dano</b>!`);
+                } else {
+                    playSfx("guard");
+                    battle.hype = Math.max(0, battle.hype - 5);
+                    popFloatText("enemy-fighter-box", "Errou!", "text-stone-400");
+                    logBattle(`❌ Você errou o golpe pesado!`);
+                }
+            }
+            else if (action === "logia" && logia) {
+                state.stamina -= 22;
+                updateQuestProgress("logia", 1);
+                playSfx("logia");
+                triggerElementFlash(logia.flashColor);
+                triggerScreenShake();
+                playAnim("player-fighter-box", "anim-lunge-r");
+                playAnim("enemy-fighter-box", "anim-shake");
+
+                const logiaBonus = (1 + (state.logiaMastery - 1) * 0.08) * titleLogiaMult * titleDmgMult;
+                const base = (state.str * 1.4 + effectiveDmg * 1.65) * logiaBonus;
+                let dmg = 0;
+
+                if (logia.id === "suna") {
+                    dmg = Math.max(8, Math.round(base * 1.85 - battle.enemy.def * 0.25));
+                    battle.enemyHp = Math.max(0, battle.enemyHp - dmg);
+                    battle.blindTurns = 2;
+                    popFloatText("enemy-fighter-box", `🏜️ -${dmg}!`, `${logia.colorText} text-xl`);
+                    logBattle(`🏜️ <b>${logia.skill}!</b> Causou <b>${dmg} de dano</b> e cegou o inimigo!`);
+                } else if (logia.id === "kaze") {
+                    const d1 = Math.max(5, Math.round(base * 1.05 - battle.enemy.def * 0.2));
+                    const d2 = Math.max(5, Math.round(base * 1.15 - battle.enemy.def * 0.2));
+                    dmg = d1 + d2;
+                    battle.enemyHp = Math.max(0, battle.enemyHp - dmg);
+                    popFloatText("enemy-fighter-box", `🌪️ -${d1} / -${d2}!`, `${logia.colorText} text-lg`);
+                    logBattle(`🌪️ <b>${logia.skill}!</b> Dois cortes de vento causaram <b>${dmg} de dano</b>!`);
+                } else if (logia.id === "mera") {
+                    dmg = Math.max(10, Math.round(base * 1.95 - battle.enemy.def * 0.2));
+                    battle.enemyHp = Math.max(0, battle.enemyHp - dmg);
+                    battle.burnTurns = 3;
+                    battle.burnDmg = Math.max(6, Math.round(effectiveDmg * 0.45 * logiaBonus));
+                    popFloatText("enemy-fighter-box", `🔥 -${dmg}!`, `${logia.colorText} text-xl`);
+                    logBattle(`🔥 <b>${logia.skill}!</b> Causou <b>${dmg} de dano</b> + Queimadura!`);
+                } else if (logia.id === "hie") {
+                    dmg = Math.max(10, Math.round(base * 1.8 - battle.enemy.def * 0.2));
+                    battle.enemyHp = Math.max(0, battle.enemyHp - dmg);
+                    battle.frozenTurns = 1;
+                    popFloatText("enemy-fighter-box", `❄️ -${dmg} CONGELADO!`, `${logia.colorText} text-lg`);
+                    logBattle(`❄️ <b>${logia.skill}!</b> Causou <b>${dmg} de dano</b> e congelou por 1 turno!`);
+                } else if (logia.id === "goro") {
+                    dmg = Math.max(14, Math.round(base * 2.3 - battle.enemy.def * 0.1));
+                    battle.enemyHp = Math.max(0, battle.enemyHp - dmg);
+                    if (Math.random() < 0.45) battle.frozenTurns = 1;
+                    popFloatText("enemy-fighter-box", `⚡ -${dmg} CRÍTICO!`, `${logia.colorText} text-xl`);
+                    logBattle(`⚡ <b>${logia.skill}!</b> Relâmpago causou <b>${dmg} de dano crítico</b>!`);
+                } else if (logia.id === "magu") {
+                    dmg = Math.max(16, Math.round(base * 2.45 - battle.enemy.def * 0.1));
+                    battle.enemyHp = Math.max(0, battle.enemyHp - dmg);
+                    battle.burnTurns = 3;
+                    battle.burnDmg = Math.max(10, Math.round(effectiveDmg * 0.65 * logiaBonus));
+                    popFloatText("enemy-fighter-box", `🌋 -${dmg}!`, `${logia.colorText} text-xl`);
+                    logBattle(`🌋 <b>${logia.skill}!</b> Magma causou <b>${dmg} de dano</b> e queimadura!`);
+                } else if (logia.id === "pika") {
+                    dmg = Math.max(16, Math.round(base * 2.4 - battle.enemy.def * 0.1));
+                    battle.enemyHp = Math.max(0, battle.enemyHp - dmg);
+                    battle.blindTurns = 2;
+                    popFloatText("enemy-fighter-box", `✨ -${dmg}!`, `${logia.colorText} text-xl`);
+                    logBattle(`✨ <b>${logia.skill}!</b> Luz sagrada causou <b>${dmg} de dano</b>!`);
+                } else if (logia.id === "yami") {
+                    dmg = Math.max(15, Math.round(base * 2.2 - battle.enemy.def * 0.1));
+                    battle.enemyHp = Math.max(0, battle.enemyHp - dmg);
+                    const heal = Math.min(getTotalMaxHp() - state.hp, Math.round(dmg * 0.45));
+                    state.hp += heal;
+                    popFloatText("enemy-fighter-box", `🌑 -${dmg}!`, `${logia.colorText} text-xl`);
+                    if (heal > 0) popFloatText("player-fighter-box", `+${heal} ❤️`, "text-purple-300 text-lg");
+                    logBattle(`🌑 <b>${logia.skill}!</b> Trevas causaram <b>${dmg} de dano</b> e drenaram <b>+${heal} Vida</b>!`);
+                }
+                battle.hype = Math.min(100, battle.hype + 24);
+            }
+            else if (action === "ultimate" && logia) {
+                battle.hype = 25;
+                updateQuestProgress("logia", 1);
+                playSfx("ultimate");
+                triggerElementFlash(logia.flashColor);
+                triggerScreenShake();
+                playAnim("player-fighter-box", "anim-lunge-r");
+                playAnim("enemy-fighter-box", "anim-shake");
+
+                const lvl = getAwakenLevel(weapon.id);
+                const ultMult = (1 + (state.logiaMastery - 1) * 0.1 + (lvl - 1) * 0.15) * titleLogiaMult * titleDmgMult;
+                const base = (state.str * 1.6 + effectiveDmg * 1.8) * ultMult;
+                const dmg = Math.max(25, Math.round(base * 3.8));
+                battle.enemyHp = Math.max(0, battle.enemyHp - dmg);
+
+                if (logia.id === "suna" || logia.id === "yami") {
+                    const heal = Math.min(getTotalMaxHp() - state.hp, Math.round(dmg * 0.5));
+                    state.hp += heal;
+                    if (heal > 0) popFloatText("player-fighter-box", `+${heal} ❤️`, "text-emerald-300 text-lg");
+                }
+                if (logia.id === "hie" || logia.id === "goro") battle.frozenTurns = 2;
+                if (logia.id === "mera" || logia.id === "magu") {
+                    battle.burnTurns = 4;
+                    battle.burnDmg = Math.max(15, Math.round(effectiveDmg * 0.85 * ultMult));
+                }
+                if (logia.id === "kaze") state.stamina = Math.min(state.maxStamina, state.stamina + 25);
+                if (logia.id === "pika") battle.blindTurns = 3;
+
+                popFloatText("enemy-fighter-box", `🌟 -${dmg} SUPREMO!`, "text-yellow-300 text-2xl");
+                logBattle(`🌟 <b>DESPERTAR SUPREMO (${logia.ultName})!</b> Causou <b>${dmg} de dano</b>!`);
+            }
+            else if (action === "guard") {
+                battle.guarding = true;
+                playSfx("guard");
+                const rec = Math.min(state.maxStamina - state.stamina, 20 + Math.floor(state.vit * 0.5));
+                state.stamina += rec;
+                popFloatText("player-fighter-box", `🛡️ +${rec} ⚡`, "text-sky-300");
+                logBattle(`🛡️ Você ergueu a guarda e recuperou <b>${rec} de Energia</b>.`);
+            }
+            else if (action === "crowd") {
+                state.stamina -= 10;
+                playSfx("crowd");
+                updateQuestProgress("crowd", 1);
+                const gain = 28 + Math.floor(Math.random() * 12);
+                battle.hype = Math.min(100, battle.hype + gain);
+                const heal = Math.min(getTotalMaxHp() - state.hp, Math.floor(getTotalMaxHp() * 0.1));
+                state.hp += heal;
+                popFloatText("player-fighter-box", `🙌 +${gain}% Plateia!`, "text-[#e2a83e]");
+                logBattle(`🙌 Você clamou a plateia! Clamor em <b>${battle.hype}%</b>${heal > 0 ? ` (+${heal} Vida)` : ''}!`);
+            }
+
+            updateBattleUI();
+            if (battle.enemyHp <= 0) {
+                setTimeout(() => finishBattle(true), 550);
+                return;
+            }
+            setTimeout(enemyBattleTurn, 620);
+        }
+
+        function usePotionInBattle() {
+            if (!battle.active || battle.locked) return;
+            if (state.potions <= 0) return showToast("Sem poções! Compre na Forja.");
+            const maxHp = getTotalMaxHp();
+            if (state.hp >= maxHp) return showToast("Sua vida já está cheia!");
+            playSfx("guard");
+            state.potions--;
+            const heal = Math.floor(maxHp * 0.5);
+            state.hp = Math.min(maxHp, state.hp + heal);
+            popFloatText("player-fighter-box", `+${heal} ❤️`, "text-emerald-400 text-lg");
+            logBattle(`🧪 Você bebeu uma poção e recuperou <b>${heal} de Vida</b>!`);
+            updateBattleUI();
+        }
+
+        function enemyBattleTurn() {
+            if (!battle.active) return;
+            const armor = getArmor();
+            const weapon = getWeapon();
+            const logia = weapon.logia ? LOGIA_ELEMENTS[weapon.logia] : null;
+            const title = getActiveTitle();
+
+            if (armor.stamRegen > 0 && state.stamina < state.maxStamina) {
+                state.stamina = Math.min(state.maxStamina, state.stamina + armor.stamRegen);
+            }
+
+            if (battle.burnTurns > 0) {
+                battle.enemyHp = Math.max(0, battle.enemyHp - battle.burnDmg);
+                battle.burnTurns--;
+                popFloatText("enemy-fighter-box", `🔥 -${battle.burnDmg}`, "text-orange-400");
+                logBattle(`🔥 Queimadura causou <b>${battle.burnDmg} de dano</b> em ${battle.enemy.name}!`);
+                updateBattleUI();
+                if (battle.enemyHp <= 0) {
+                    setTimeout(() => finishBattle(true), 550);
+                    return;
+                }
+            }
+
+            if (battle.frozenTurns > 0) {
+                battle.frozenTurns--;
+                popFloatText("enemy-fighter-box", "❄️ Congelado!", "text-cyan-300");
+                logBattle(`❄️ <b>${battle.enemy.name}</b> está congelado e perdeu o turno!`);
+                updateBattleUI();
+                battle.locked = false;
+                return;
+            }
+
+            playAnim("enemy-fighter-box", "anim-lunge-l");
+
+            const intangChance = getLogiaDodgeChance(weapon);
+            if (logia && !battle.guarding && Math.random() * 100 <= intangChance) {
+                playSfx("logia");
+                popFloatText("player-fighter-box", `${logia.icon} Intangível!`, `${logia.colorText} text-lg`);
+                logBattle(`${logia.icon} <b>INTANGIBILIDADE LOGIA!</b> Seu corpo virou ${logia.name} e o golpe atravessou!`);
+                updateBattleUI();
+                battle.locked = false;
+                return;
+            }
+
+            const titleDodge = title && title.id === "ti2" ? 6 : 0;
+            let dodge = Math.min(42, Math.max(4, (state.agi - battle.enemy.agi) * 2 + 5 + titleDodge));
+            if (battle.blindTurns > 0) {
+                dodge += 35;
+                battle.blindTurns--;
+            }
+            if (!battle.guarding && Math.random() * 100 <= dodge) {
+                playSfx("guard");
+                popFloatText("player-fighter-box", "Esquivou! ⚡", "text-emerald-300");
+                logBattle(`⚡ Você esquivou do ataque inimigo!`);
+                updateBattleUI();
+                battle.locked = false;
+                return;
+            }
+
+            const isHeavy = Math.random() < 0.3;
+            let raw = battle.enemy.str * (isHeavy ? 1.8 : 1.35) * (0.9 + Math.random() * 0.2);
+            let dmg = raw - (armor.def * 0.65 + state.vit * 0.2);
+            if (battle.guarding) dmg *= 0.3;
+
+            const finalDmg = Math.max(1, Math.round(dmg));
+            state.hp = Math.max(0, state.hp - finalDmg);
+            playSfx(isHeavy ? "heavy" : "sword");
+            playAnim("player-fighter-box", "anim-shake");
+            popFloatText("player-fighter-box", `-${finalDmg}`, "text-[#f26b70] text-lg");
+            logBattle(`${isHeavy ? '💢' : '🗡️'} ${battle.enemy.name} causou <b>${finalDmg} de dano</b>${battle.guarding ? ' (Defendido!)' : ''}!`);
+
+            updateBattleUI();
+            if (state.hp <= 0) {
+                setTimeout(() => finishBattle(false), 550);
+            } else {
+                battle.locked = false;
+            }
+        }
+
+        function finishBattle(victory) {
+            battle.active = false;
+            battle.locked = false;
+
+            const icon = document.getElementById("bmodal-icon");
+            const title = document.getElementById("bmodal-title");
+            const desc = document.getElementById("bmodal-desc");
+            const rewards = document.getElementById("bmodal-rewards");
+
+            if (tournament.active) {
+                if (victory) {
+                    state.wins++;
+                    updateQuestProgress("win", 1);
+                    if (tournament.round < 2) {
+                        tournament.round++;
+                        playSfx("crowd");
+                        showToast(`🏆 Vitória na Luta ${tournament.round}/3! Próximo oponente!`);
+                        setTimeout(() => launchCombat(tournament.enemies[tournament.round]), 650);
+                        return;
+                    } else {
+                        tournament.active = false;
+                        state.day++;
+                        state.tournamentsWon++;
+                        const sponsor = getActiveSponsor();
+                        const goldWon = tournament.rewardGold + sponsor.goldBonus;
+                        const fameWon = tournament.rewardFame;
+                        state.gold += goldWon;
+                        state.fame += fameWon;
+                        checkRankPromotion();
+                        playSfx("victory");
+
+                        document.getElementById("arena-combat").classList.add("hidden");
+                        document.getElementById("arena-lobby").classList.remove("hidden");
+                        document.getElementById("bottom-nav").classList.remove("opacity-40", "pointer-events-none");
+
+                        icon.textContent = "🏆";
+                        title.textContent = "Campeão do Torneio!";
+                        title.className = "font-epic text-xl font-black text-[#e2a83e]";
+                        desc.innerHTML = `Você venceu todas as <b>3 lutas seguidas</b> do Torneio Eliminatório!`;
+                        rewards.innerHTML = `<span class="text-[#e2a83e]">+${goldWon} 🪙</span><span class="text-[#f26b70]">+${fameWon} 🏛️</span><span class="text-amber-300">+1 🏆</span>`;
+                        saveState();
+                        renderAll();
+                        document.getElementById("battle-modal").classList.remove("hidden");
+                        return;
+                    }
+                } else {
+                    tournament.active = false;
+                }
+            }
+
+            state.day++;
+            document.getElementById("arena-combat").classList.add("hidden");
+            document.getElementById("arena-lobby").classList.remove("hidden");
+            document.getElementById("bottom-nav").classList.remove("opacity-40", "pointer-events-none");
+
+            if (victory) {
+                playSfx("victory");
+                state.wins++;
+                updateQuestProgress("win", 1);
+
+                const activeTitle = getActiveTitle();
+                const sponsor = getActiveSponsor();
+                const mult = 1 + (battle.hype / 100) * 0.6;
+                const titleGoldMult = activeTitle && (activeTitle.id === "ti1" || activeTitle.id === "ti6") ? 1.15 : 1.0;
+                const titleFameMult = activeTitle && activeTitle.id === "ti5" ? 1.15 : 1.0;
+
+                const goldWon = Math.round(battle.enemy.gold * mult * titleGoldMult) + sponsor.goldBonus;
+                const fameWon = Math.round(battle.enemy.fame * mult * titleFameMult);
+                state.gold += goldWon;
+                state.fame += fameWon;
+
+                let promo = checkRankPromotion();
+                if (battle.enemy.isBoss) {
+                    if (!state.defeatedBosses.includes(battle.enemy.id)) {
+                        state.defeatedBosses.push(battle.enemy.id);
+                    }
+                    if (battle.enemy.nextRank > state.rankIndex) {
+                        state.rankIndex = battle.enemy.nextRank;
+                        promo = `<br><br><span class="text-[#e2a83e] font-bold">🎖️ NOVA PATENTE: ${RANKS[state.rankIndex].name.toUpperCase()}!</span>`;
+                    } else if (battle.enemy.id === "boss_10") {
+                        promo = `<br><br><span class="text-[#e2a83e] font-bold">👑 VOCÊ DERROTOU ARES ENCARNADO!</span>`;
+                    }
+                }
+
+                icon.textContent = battle.enemy.isBoss ? "👑" : "🏆";
+                title.textContent = battle.enemy.isBoss ? `Chefe #${battle.enemy.num} Derrotado!` : "Vitória na Arena!";
+                title.className = "font-epic text-xl font-black text-[#e2a83e]";
+                desc.innerHTML = `Você venceu <b>${battle.enemy.name}</b> com ${battle.hype}% de plateia!${sponsor.goldBonus > 0 ? `<br><span class="text-emerald-400 text-[11px]">(Inclui +${sponsor.goldBonus} 🪙 de ${sponsor.name})</span>` : ''}${promo}`;
+                rewards.innerHTML = `<span class="text-[#e2a83e]">+${goldWon} 🪙 Ouro</span><span class="text-[#f26b70]">+${fameWon} 🏛️ Fama</span>`;
+            } else {
+                playSfx("heavy");
+                state.losses++;
+                state.hp = Math.max(12, Math.floor(getTotalMaxHp() * 0.25));
+                const consGold = Math.max(4, Math.floor(battle.enemy.gold * 0.2));
+                state.gold += consGold;
+
+                icon.textContent = "🩸";
+                title.textContent = "Derrotado na Areia";
+                title.className = "font-epic text-xl font-black text-[#f26b70]";
+                desc.innerHTML = `Você caiu diante de <b>${battle.enemy.name}</b>, mas sobreviveu para lutar outro dia.`;
+                rewards.innerHTML = `<span class="text-stone-400">Sobreviveu</span><span class="text-[#e2a83e]">+${consGold} 🪙</span>`;
+            }
+
+            saveState();
+            renderAll();
+            document.getElementById("battle-modal").classList.remove("hidden");
+        }
+
+        function checkRankPromotion() {
+            let msg = "";
+            while (state.rankIndex < RANKS.length - 1 && state.fame >= RANKS[state.rankIndex].reqFame) {
+                state.rankIndex++;
+                msg = `<br><br><span class="text-[#e2a83e] font-bold">🎖️ PROMOVIDO A: ${RANKS[state.rankIndex].name.toUpperCase()}!</span>`;
+            }
+            return msg;
+        }
+
+        function closeBattleModal() {
+            document.getElementById("battle-modal").classList.add("hidden");
+        }
+
+        // ========================================================
+        // TREINO
+        // ========================================================
+        function renderTraining() {
+            document.getElementById("stat-str").textContent = state.str;
+            document.getElementById("stat-agi").textContent = state.agi;
+            document.getElementById("stat-vit").textContent = state.vit;
+            document.getElementById("stat-logia").textContent = state.logiaMastery;
+
+            const container = document.getElementById("training-list");
+            container.innerHTML = "";
+
+            TRAININGS.forEach(tr => {
+                const cost = getTrainCost(tr);
+                container.innerHTML += `
+                    <div class="roman-card rounded-xl p-3 flex items-center justify-between gap-2.5">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-11 h-11 rounded-xl bg-[#1f1b18] border border-stone-700 flex items-center justify-center text-2xl shrink-0">
+                                ${tr.icon}
+                            </div>
+                            <div class="min-w-0">
+                                <h3 class="font-bold text-sm text-white truncate">${tr.name}</h3>
+                                <p class="text-[11px] text-stone-400">${tr.desc}</p>
+                                <span class="text-[10px] font-semibold text-[#f26b70]">Custo: ${tr.stamCost} ⚡ Energia</span>
+                            </div>
+                        </div>
+                        <button onclick="executeTraining('${tr.id}')" class="btn-gold px-3 py-2 rounded-xl font-bold text-xs shrink-0 flex flex-col items-center min-w-[68px]">
+                            <span>Treinar</span>
+                            <span class="text-[10px] font-extrabold">${cost} 🪙</span>
+                        </button>
+                    </div>
+                `;
+            });
+        }
+
+        function executeTraining(trId) {
+            const tr = TRAININGS.find(t => t.id === trId);
+            if (!tr) return;
+            const cost = getTrainCost(tr);
+
+            if (state.gold < cost) return showToast("Ouro insuficiente para treinar!");
+            if (state.stamina < tr.stamCost) return showToast(`Precisa de ${tr.stamCost} de Energia!`);
+
+            initAudio();
+            playSfx("guard");
+            state.gold -= cost;
+            state.stamina -= tr.stamCost;
+            state.day++;
+            updateQuestProgress("train", 1);
+
+            if (tr.stat === "logia") {
+                state.logiaMastery += tr.gain;
+                showToast(`Domínio Logia +${tr.gain}!`);
+            } else if (tr.stat === "vit") {
+                state.vit += tr.gain;
+                state.maxHp += 12 * tr.gain;
+                state.hp += 12 * tr.gain;
+                state.maxStamina += 5 * tr.gain;
+                state.stamina += 5 * tr.gain;
+                showToast(`Vigor +${tr.gain}! +${12 * tr.gain} Vida e +${5 * tr.gain} Energia!`);
+            } else {
+                state[tr.stat] += tr.gain;
+                const label = tr.stat === "str" ? "Força" : "Agilidade";
+                showToast(`${label} +${tr.gain}!`);
+            }
+
+            saveState();
+            renderAll();
+            triggerRandomLudusEvent();
+        }
+
+        // ========================================================
+        // FORJA (ARMAS, ARMADURAS, LOGIAS, DESPERTAR)
+        // ========================================================
+        function switchForgeCategory(cat) {
+            currentForgeCat = cat;
+            ["weapons", "armors", "logia", "awaken"].forEach(c => {
+                const btn = document.getElementById(`fcat-${c}`);
+                if (c === cat) {
+                    btn.className = "py-2 rounded-lg text-[11px] font-bold transition bg-[#e2a83e] text-stone-950 shadow";
+                } else {
+                    btn.className = "py-2 rounded-lg text-[11px] font-bold transition text-stone-400 hover:text-white";
+                }
+            });
+            renderForge();
+        }
+
+        function renderForge() {
+            const weapon = getWeapon();
+            const armor = getArmor();
+            const effDmg = getEffectiveWeaponDmg(weapon);
+
+            document.getElementById("forge-eq-w-icon").textContent = weapon.icon;
+            document.getElementById("forge-eq-w-name").textContent = weapon.logia ? `${weapon.name} (Nv.${getAwakenLevel(weapon.id)})` : weapon.name;
+            document.getElementById("forge-eq-w-stat").textContent = `+${effDmg} Dano • +${weapon.crit}% Crít`;
+
+            document.getElementById("forge-eq-a-icon").textContent = armor.icon;
+            document.getElementById("forge-eq-a-name").textContent = armor.name;
+            document.getElementById("forge-eq-a-stat").textContent = `+${armor.def} Def • +${armor.hp} Vida`;
+            document.getElementById("forge-potion-qty").textContent = `Possui: ${state.potions}`;
+
+            const container = document.getElementById("forge-items-container");
+            container.innerHTML = "";
+
+            if (currentForgeCat === "weapons" || currentForgeCat === "logia") {
+                const list = currentForgeCat === "weapons" ? PHYSICAL_WEAPONS : LOGIA_WEAPONS;
+                list.forEach(w => {
+                    const owned = state.ownedWeapons.includes(w.id);
+                    const equipped = state.weaponId === w.id;
+                    const logia = w.logia ? LOGIA_ELEMENTS[w.logia] : null;
+                    const dodgePct = getLogiaDodgeChance(w);
+                    const lvl = getAwakenLevel(w.id);
+                    const wDmg = getEffectiveWeaponDmg(w);
+
+                    let btnHtml = "";
+                    if (equipped) {
+                        btnHtml = `<span class="px-3 py-2 rounded-xl bg-[#e2a83e]/20 border border-[#e2a83e]/50 text-[#e2a83e] font-bold text-xs shrink-0">Em Uso</span>`;
+                    } else if (owned) {
+                        btnHtml = `<button onclick="equipItem('weapon', '${w.id}')" class="btn-dark px-3.5 py-2 rounded-xl font-bold text-xs shrink-0">Equipar</button>`;
+                    } else {
+                        btnHtml = `<button onclick="buyItem('weapon', '${w.id}')" class="btn-gold px-3.5 py-2 rounded-xl font-bold text-xs shrink-0">${w.price} 🪙</button>`;
+                    }
+
+                    container.innerHTML += `
+                        <div class="roman-card rounded-xl p-3 flex items-center justify-between gap-2.5 ${equipped ? 'border-[#e2a83e]/70' : ''}">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div class="w-11 h-11 rounded-xl bg-[#1f1b18] border border-stone-700 flex items-center justify-center text-2xl shrink-0">${w.icon}</div>
+                                <div class="min-w-0">
+                                    <h4 class="font-bold text-sm text-white truncate">${w.name} ${w.logia ? `<span class="text-[10px] text-amber-300">[Nv.${lvl}/5]</span>` : ''}</h4>
+                                    <p class="text-[11px] text-stone-400">${w.desc}</p>
+                                    <div class="text-[11px] font-bold text-emerald-400 mt-0.5">+${wDmg} Dano • +${w.crit}% Crítico</div>
+                                    ${logia ? `<span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded border ${logia.badgeStyle} mt-1">${logia.icon} ${logia.name} • ${dodgePct}% Intangível</span>` : ''}
+                                </div>
+                            </div>
+                            ${btnHtml}
+                        </div>
+                    `;
+                });
+            }
+            else if (currentForgeCat === "armors") {
+                ARMORS.forEach(a => {
+                    const owned = state.ownedArmors.includes(a.id);
+                    const equipped = state.armorId === a.id;
+
+                    let btnHtml = "";
+                    if (equipped) {
+                        btnHtml = `<span class="px-3 py-2 rounded-xl bg-[#e2a83e]/20 border border-[#e2a83e]/50 text-[#e2a83e] font-bold text-xs shrink-0">Em Uso</span>`;
+                    } else if (owned) {
+                        btnHtml = `<button onclick="equipItem('armor', '${a.id}')" class="btn-dark px-3.5 py-2 rounded-xl font-bold text-xs shrink-0">Equipar</button>`;
+                    } else {
+                        btnHtml = `<button onclick="buyItem('armor', '${a.id}')" class="btn-gold px-3.5 py-2 rounded-xl font-bold text-xs shrink-0">${a.price} 🪙</button>`;
+                    }
+
+                    container.innerHTML += `
+                        <div class="roman-card rounded-xl p-3 flex items-center justify-between gap-2.5 ${equipped ? 'border-[#e2a83e]/70' : ''}">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div class="w-11 h-11 rounded-xl bg-[#1f1b18] border border-stone-700 flex items-center justify-center text-2xl shrink-0">${a.icon}</div>
+                                <div class="min-w-0">
+                                    <h4 class="font-bold text-sm text-white truncate">${a.name}</h4>
+                                    <p class="text-[11px] text-stone-400">${a.desc}</p>
+                                    <div class="text-[11px] font-bold text-sky-400 mt-0.5">+${a.def} Defesa • +${a.hp} Vida Máx</div>
+                                    ${a.stamRegen > 0 ? `<span class="inline-block text-[10px] font-bold text-emerald-400 mt-0.5">⚡ +${a.stamRegen} Energia por turno</span>` : ''}
+                                </div>
+                            </div>
+                            ${btnHtml}
+                        </div>
+                    `;
+                });
+            }
+            else if (currentForgeCat === "awaken") {
+                const ownedLogias = LOGIA_WEAPONS.filter(w => state.ownedWeapons.includes(w.id));
+                if (ownedLogias.length === 0) {
+                    container.innerHTML = `
+                        <div class="roman-card rounded-xl p-5 text-center space-y-2">
+                            <div class="text-3xl">🌀</div>
+                            <h3 class="font-epic font-bold text-sm text-[#e2a83e]">Nenhuma Espada Logia Adquirida</h3>
+                            <p class="text-xs text-stone-400">Compre uma Espada Logia na aba <b>🌀 Logias</b> para despertar do Nível 1 ao 5 e usar o <b>Golpe Supremo</b> na arena!</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                container.innerHTML += `
+                    <div class="bg-[#171412] border border-amber-500/30 rounded-xl p-2.5 text-center text-[11px] text-stone-300">
+                        Evolua suas Espadas Logia até o <b class="text-[#e2a83e]">Nível 5</b>! Com 100% de Plateia na luta, você libera o <b class="text-yellow-300">DESPERTAR SUPREMO</b>.
+                    </div>
+                `;
+
+                ownedLogias.forEach(w => {
+                    const logia = LOGIA_ELEMENTS[w.logia];
+                    const lvl = getAwakenLevel(w.id);
+                    const isMax = lvl >= 5;
+                    const goldCost = lvl * 180;
+                    const reqMastery = lvl * 2;
+                    const currDmg = getEffectiveWeaponDmg(w);
+                    const dodgePct = getLogiaDodgeChance(w);
+
+                    container.innerHTML += `
+                        <div class="roman-card rounded-xl p-3.5 space-y-2.5 border-[#e2a83e]/50">
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-2.5">
+                                    <div class="w-12 h-12 rounded-xl bg-[#1f1b18] border border-[#e2a83e]/60 flex items-center justify-center text-2xl">${w.icon}</div>
+                                    <div>
+                                        <h4 class="font-epic font-bold text-sm text-[#e2a83e]">${w.name}</h4>
+                                        <div class="text-xs font-bold text-white">Despertar: <span class="text-amber-300">Nível ${lvl} / 5</span></div>
+                                        <div class="text-[11px] text-emerald-400 font-semibold">+${currDmg} Dano • ${dodgePct}% Intangível</div>
+                                    </div>
+                                </div>
+                                ${isMax
+                                    ? `<span class="px-3 py-2 rounded-xl bg-amber-500/20 border border-amber-400 text-amber-300 font-epic font-bold text-xs">DESPERTADA</span>`
+                                    : `<button onclick="awakenLogiaSword('${w.id}')" class="btn-gold px-3 py-2 rounded-xl font-bold text-xs flex flex-col items-center">
+                                        <span>Despertar</span>
+                                        <span class="text-[10px] font-extrabold">${goldCost} 🪙 • Nv.${reqMastery} 🌀</span>
+                                      </button>`
+                                }
+                            </div>
+                            <div class="bg-black/60 rounded-lg p-2 text-[10px] text-stone-300 border border-stone-800">
+                                <b class="text-yellow-300">🌟 Golpe Supremo:</b> ${logia.ultName} — ${logia.ultDesc}
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+        }
+
+        function awakenLogiaSword(wId) {
+            const w = LOGIA_WEAPONS.find(x => x.id === wId);
+            if (!w) return;
+            const lvl = getAwakenLevel(wId);
+            if (lvl >= 5) return showToast("Despertar Máximo atingido!");
+
+            const goldCost = lvl * 180;
+            const reqMastery = lvl * 2;
+
+            if (state.logiaMastery < reqMastery) {
+                return showToast(`Precisa de Domínio Logia Nível ${reqMastery}!`);
+            }
+            if (state.gold < goldCost) {
+                return showToast(`Ouro insuficiente (${goldCost} 🪙)!`);
+            }
+
+            initAudio();
+            playSfx("ultimate");
+            state.gold -= goldCost;
+            state.logiaAwakenings[wId] = lvl + 1;
+            showToast(`🌟 ${w.name} despertou para o Nível ${lvl + 1}!`);
+            saveState();
+            renderAll();
+        }
+
+        function buyItem(type, id) {
+            initAudio();
+            if (type === "weapon") {
+                const item = ALL_WEAPONS.find(w => w.id === id);
+                if (!item || state.gold < item.price) return showToast("Ouro insuficiente!");
+                state.gold -= item.price;
+                state.ownedWeapons.push(id);
+                state.weaponId = id;
+                if (item.logia && !state.logiaAwakenings[id]) {
+                    state.logiaAwakenings[id] = 1;
+                }
+                playSfx(item.logia ? "logia" : "sword");
+                showToast(`${item.name} comprada e equipada!`);
+            } else {
+                const item = ARMORS.find(a => a.id === id);
+                if (!item || state.gold < item.price) return showToast("Ouro insuficiente!");
+                const oldHpBonus = getArmor().hp || 0;
+                state.gold -= item.price;
+                state.ownedArmors.push(id);
+                state.armorId = id;
+                const diff = (item.hp || 0) - oldHpBonus;
+                if (diff > 0) state.hp += diff;
+                playSfx("guard");
+                showToast(`${item.name} comprada e equipada!`);
+            }
+            saveState();
+            renderAll();
+        }
+
+        function equipItem(type, id) {
+            initAudio();
+            playSfx("guard");
+            if (type === "weapon") {
+                state.weaponId = id;
+            } else {
+                const oldHpBonus = getArmor().hp || 0;
+                state.armorId = id;
+                const diff = (getArmor().hp || 0) - oldHpBonus;
+                if (diff > 0) state.hp += diff;
+            }
+            showToast("Equipamento atualizado!");
+            saveState();
+            renderAll();
+        }
+
+        function buyPotion() {
+            if (state.gold < 15) return showToast("Ouro insuficiente!");
+            initAudio();
+            playSfx("guard");
+            state.gold -= 15;
+            state.potions++;
+            showToast("Poção de Ervas adquirida!");
+            saveState();
+            renderAll();
+        }
+
+        // ========================================================
+        // LUDUS: DESCANSO 3/3 + COOLDOWN 3 MIN + PATROCÍNIOS + TÍTULOS
+        // ========================================================
+        function checkSleepCooldown() {
+            if (state.sleepCharges <= 0 && state.sleepCooldownEnd) {
+                if (Date.now() >= state.sleepCooldownEnd) {
+                    state.sleepCharges = SLEEP_MAX_CHARGES;
+                    state.sleepCooldownEnd = null;
+                    saveState();
+                }
+            }
+        }
+
+        function renderLudus() {
+            checkSleepCooldown();
+
+            const badge = document.getElementById("sleep-charges-badge");
+            const btn = document.getElementById("btn-sleep-cell");
+            const cdBox = document.getElementById("sleep-cooldown-box");
+            const timerText = document.getElementById("sleep-timer-text");
+
+            badge.textContent = `${state.sleepCharges}/${SLEEP_MAX_CHARGES}`;
+
+            if (state.sleepCharges > 0) {
+                badge.className = "text-[10px] font-extrabold px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-600/40";
+                btn.disabled = false;
+                btn.textContent = "Grátis";
+                btn.className = "btn-dark px-3.5 py-2.5 rounded-xl font-bold text-xs shrink-0 min-w-[78px]";
+                cdBox.classList.add("hidden");
+            } else {
+                badge.className = "text-[10px] font-extrabold px-2 py-0.5 rounded bg-[#b8292f]/30 text-[#f26b70] border border-[#b8292f]/50";
+                btn.disabled = true;
+                btn.textContent = "Esgotado";
+                btn.className = "bg-stone-900 border border-stone-800 text-stone-500 px-3.5 py-2.5 rounded-xl font-bold text-xs shrink-0 min-w-[78px] cursor-not-allowed";
+                cdBox.classList.remove("hidden");
+
+                const remMs = Math.max(0, (state.sleepCooldownEnd || Date.now()) - Date.now());
+                const totalSec = Math.ceil(remMs / 1000);
+                const mins = String(Math.floor(totalSec / 60)).padStart(2, "0");
+                const secs = String(totalSec % 60).padStart(2, "0");
+                timerText.textContent = `${mins}:${secs}`;
+            }
+
+            const activeSp = getActiveSponsor();
+            document.getElementById("active-sponsor-bonus").textContent = `+${activeSp.goldBonus} 🪙/vitória`;
+            const spList = document.getElementById("sponsors-list");
+            spList.innerHTML = "";
+            SPONSORS.forEach(sp => {
+                const unlocked = state.fame >= sp.reqFame;
+                const active = state.activeSponsorId === sp.id;
+                spList.innerHTML += `
+                    <div class="bg-black/60 border ${active ? 'border-[#e2a83e]' : 'border-stone-800'} rounded-xl p-2.5 flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="text-xl">${sp.icon}</span>
+                            <div class="min-w-0">
+                                <div class="text-xs font-bold text-white truncate">${sp.name}</div>
+                                <div class="text-[10px] text-emerald-400 font-semibold">+${sp.goldBonus} 🪙 por vitória</div>
+                            </div>
+                        </div>
+                        ${active
+                            ? `<span class="text-[10px] font-bold text-[#e2a83e] bg-[#e2a83e]/15 px-2.5 py-1 rounded-lg">Ativo</span>`
+                            : unlocked
+                                ? `<button onclick="selectSponsor('${sp.id}')" class="btn-dark px-2.5 py-1.5 rounded-lg text-[11px] font-bold">Assinar</button>`
+                                : `<span class="text-[10px] text-stone-500 font-bold">🔒 ${sp.reqFame} Fama</span>`
+                        }
+                    </div>
+                `;
+            });
+
+            const activeTi = getActiveTitle();
+            document.getElementById("active-title-name").textContent = activeTi ? activeTi.name : "Nenhum";
+            const tiList = document.getElementById("titles-list");
+            tiList.innerHTML = "";
+            TITLES.forEach(ti => {
+                const unlocked = ti.check(state);
+                const active = state.activeTitleId === ti.id;
+                tiList.innerHTML += `
+                    <div class="bg-black/60 border ${active ? 'border-[#e2a83e]' : 'border-stone-800'} rounded-xl p-2.5 flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="text-xl">${ti.icon}</span>
+                            <div class="min-w-0">
+                                <div class="text-xs font-bold text-white truncate">${ti.name}</div>
+                                <div class="text-[10px] text-amber-300 font-semibold">${ti.bonusText}</div>
+                                <div class="text-[9px] text-stone-400">${ti.condText}</div>
+                            </div>
+                        </div>
+                        ${active
+                            ? `<span class="text-[10px] font-bold text-[#e2a83e] bg-[#e2a83e]/15 px-2.5 py-1 rounded-lg">Equipado</span>`
+                            : unlocked
+                                ? `<button onclick="selectTitle('${ti.id}')" class="btn-gold px-2.5 py-1.5 rounded-lg text-[11px] font-bold">Equipar</button>`
+                                : `<span class="text-[10px] text-stone-500 font-bold">🔒 Bloqueado</span>`
+                        }
+                    </div>
+                `;
+            });
+
+            document.getElementById("stat-wins").textContent = state.wins;
+            document.getElementById("stat-losses").textContent = state.losses;
+            document.getElementById("stat-bosses").textContent = `${state.defeatedBosses.length} / 10`;
+            document.getElementById("stat-trophies").textContent = `${state.tournamentsWon} 🏆`;
+        }
+
+        function selectSponsor(spId) {
+            state.activeSponsorId = spId;
+            playSfx("guard");
+            showToast("🤝 Patrocínio assinado!");
+            saveState();
+            renderAll();
+        }
+
+        function selectTitle(tiId) {
+            state.activeTitleId = tiId;
+            playSfx("victory");
+            showToast("🎖️ Título equipado!");
+            saveState();
+            renderAll();
+        }
+
+        function restInCell() {
+            checkSleepCooldown();
+            if (state.sleepCharges <= 0) {
+                return showToast("Aguarde os 3 minutos para dormir na cela novamente!");
+            }
+            const maxHp = getTotalMaxHp();
+            if (state.hp >= maxHp && state.stamina >= state.maxStamina) {
+                return showToast("Vida e Energia já estão cheias!");
+            }
+
+            initAudio();
+            playSfx("guard");
+            const heal = Math.ceil(maxHp * 0.45);
+            state.hp = Math.min(maxHp, state.hp + heal);
+            state.stamina = state.maxStamina;
+            state.day++;
+            state.sleepCharges--;
+
+            if (state.sleepCharges <= 0) {
+                state.sleepCooldownEnd = Date.now() + SLEEP_COOLDOWN_MS;
+                showToast("Dormiu na cela! Cargas esgotadas (recarga em 3 min).");
+            } else {
+                showToast(`Dormiu na cela! Restam ${state.sleepCharges}/3 descansos.`);
+            }
+
+            saveState();
+            renderAll();
+            triggerRandomLudusEvent();
+        }
+
+        function restBanquet() {
+            if (state.gold < 20) return showToast("Ouro insuficiente (20 🪙)!");
+            const maxHp = getTotalMaxHp();
+            if (state.hp >= maxHp && state.stamina >= state.maxStamina) {
+                return showToast("Você já está recuperado!");
+            }
+
+            initAudio();
+            playSfx("guard");
+            state.gold -= 20;
+            state.hp = maxHp;
+            state.stamina = state.maxStamina;
+            state.day++;
+            showToast("Banquete & Médico restauraram 100% da Vida e Energia!");
+            saveState();
+            renderAll();
+        }
+
+        // ========================================================
+        // MODAIS DE NOME E REINICIAR
+        // ========================================================
+        function openNameModal() {
+            document.getElementById("input-gladiator-name").value = state.name;
+            document.getElementById("name-modal").classList.remove("hidden");
+        }
+
+        function closeNameModal() {
+            document.getElementById("name-modal").classList.add("hidden");
+        }
+
+        function saveGladiatorName() {
+            const val = document.getElementById("input-gladiator-name").value.trim();
+            if (val) {
+                state.name = val;
+                state.nameCreated = true;
+                saveState();
+                renderAll();
+                showToast(`Nome alterado para ${state.name}!`);
+            }
+            closeNameModal();
+        }
+
+        function openResetModal() {
+            document.getElementById("reset-modal").classList.remove("hidden");
+        }
+
+        function closeResetModal() {
+            document.getElementById("reset-modal").classList.add("hidden");
+        }
+
+        function confirmReset() {
+            localStorage.removeItem(SAVE_KEY);
+            state = {
+                ...INITIAL_STATE,
+                ownedWeapons: ["pw1"],
+                ownedArmors: ["a1"],
+                defeatedBosses: [],
+                logiaAwakenings: {},
+                dailyQuests: generateDailyQuests()
+            };
+            closeResetModal();
+            switchMainTab("arena");
+            openStartScreen();
+            showToast("Carreira reiniciada!");
+        }
+
+        setInterval(() => {
+            if (state.sleepCharges <= 0 && state.sleepCooldownEnd) {
+                const prevCharges = state.sleepCharges;
+                checkSleepCooldown();
+                if (prevCharges === 0 && state.sleepCharges === SLEEP_MAX_CHARGES) {
+                    showToast("🛏️ Descanso na Cela recarregado (3/3)!");
+                }
+                if (!document.getElementById("view-ludus").classList.contains("hidden")) {
+                    renderLudus();
+                }
+            }
+        }, 1000);
+
+        window.onload = function () {
+            loadState();
+        };
+    </script>
+</body>
+</html>
